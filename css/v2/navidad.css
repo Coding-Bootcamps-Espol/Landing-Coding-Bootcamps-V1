@@ -195,3 +195,247 @@ html.anoviejo .proposito { display: none; }
   .esferas { gap: 0.5rem; margin-top: -0.5rem; }
   .esfera span { font-size: 0.8125rem; }
 }
+
+/* ═══ Segunda ronda: más secciones ═══ */
+html:not(.navidad) .navidad-only,
+html.navidad .navidad-hide,
+html:not(.nochebuena) .promo-nochebuena,
+html:not(.findeano) .promo-findeano { display: none; }
+
+/* Guirnalda reutilizable (la dibuja initNavidad en cualquier [data-guirnalda]) */
+[data-guirnalda] { position: relative; height: 34px; }
+[data-guirnalda] .guirnalda { top: 0; }
+
+/* ── Cifras del inicio: “días para 2027” ── */
+.navidad .stat--navidad .stat-value em { color: var(--xmas-red); }
+.stat--navidad .copo { width: 0.55em; height: 0.55em; fill: var(--xmas-sky); margin-left: 0.15em; vertical-align: 0.35em; animation: copo-gira 8s linear infinite; }
+@keyframes copo-gira { to { transform: rotate(360deg); } }
+@media (min-width: 960px) { .navidad .stats { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 767px) { .navidad .stat--navidad { grid-column: 1 / -1; } }
+
+/* ── Tecnologías colgadas como adornos de una guirnalda ── */
+.navidad .tech-group {
+  padding-top: 2.6rem;
+  background:
+    radial-gradient(circle at 50% 50%, var(--sun) 0 4px, transparent 4.5px) 14px 2px / 224px 12px repeat-x,
+    radial-gradient(circle at 50% 50%, var(--mint) 0 4px, transparent 4.5px) 70px 2px / 224px 12px repeat-x,
+    radial-gradient(circle at 50% 50%, var(--xmas-red) 0 4px, transparent 4.5px) 126px 2px / 224px 12px repeat-x,
+    radial-gradient(circle at 50% 50%, var(--xmas-sky) 0 4px, transparent 4.5px) 182px 2px / 224px 12px repeat-x,
+    linear-gradient(var(--line-strong), var(--line-strong)) 0 7px / 100% 1.5px repeat-x;
+}
+.navidad .tech-card { --hilo: 1.6rem; overflow: visible; }
+.navidad .tech-card:nth-child(3n+2) { margin-top: 0.9rem; --hilo: 2.5rem; }
+.navidad .tech-card:nth-child(3n) { margin-top: 0.45rem; --hilo: 2.05rem; }
+.navidad .tech-card::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 1.5px;
+  height: var(--hilo);
+  background: var(--line-strong);
+}
+.navidad .tech-card::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.45rem);
+  top: -0.45rem;
+  width: 0.9rem;
+  height: 0.5rem;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--sun);
+}
+
+/* ── Galería: fotos tipo polaroid colgadas de una guirnalda ── */
+.navidad .gallery-luces { margin-bottom: 0.5rem; }
+.navidad .gallery li {
+  padding: 0.5rem 0.5rem 0;
+  background: var(--white);
+  box-shadow: var(--shadow-m);
+  border-radius: var(--radius-s);
+  transform: rotate(var(--giro, 0deg));
+}
+.navidad .gallery li:nth-child(odd) { --giro: -1.2deg; }
+.navidad .gallery li:nth-child(even) { --giro: 1deg; }
+.navidad .gallery li figure { border-radius: calc(var(--radius-s) - 4px); overflow: hidden; }
+.navidad .gallery { overflow: visible; padding-top: 0.6rem; }
+.navidad .gallery li { overflow: visible; }
+
+/* ── Programas: el camino de módulos se enciende como luces ── */
+.navidad .road-num { transition: background 600ms var(--ease-out), box-shadow 600ms var(--ease-out), color 600ms, border-color 600ms; }
+.navidad .road-num::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.45rem);
+  top: -0.55rem;
+  width: 0.9rem;
+  height: 0.55rem;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--ink-2);
+}
+.navidad .road-step { --foco: var(--sun); --foco-txt: var(--ink); }
+.navidad .road-step:nth-child(4n+2) { --foco: var(--mint); }
+.navidad .road-step:nth-child(4n+3) { --foco: var(--xmas-red); --foco-txt: var(--white); }
+.navidad .road-step:nth-child(4n) { --foco: var(--xmas-sky); --foco-txt: var(--white); }
+html.navidad:not(.js) .road-num,
+.navidad .road-step.is-visible .road-num {
+  background: var(--foco);
+  border-color: var(--foco);
+  color: var(--foco-txt);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--foco) 25%, transparent), 0 0 26px var(--foco);
+}
+.navidad .road-step.is-visible .road-num { animation: foco-nodo 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 0.4s); }
+@keyframes foco-nodo { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--foco) 15%, transparent), 0 0 12px var(--foco); } }
+.navidad .road-step.is-prep .road-num::after {
+  content: "";
+  position: absolute;
+  top: -1.9rem;
+  left: calc(50% - 0.8rem);
+  width: 1.6rem;
+  height: 1.6rem;
+  background: var(--sun);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.navidad .road-step.is-prep .road-num::before { content: none; }
+
+/* ── Caja de regalo (fin del camino y página de gracias) ── */
+.regalo { position: relative; width: 11rem; margin-inline: auto; }
+.regalo-caja { display: block; width: 100%; height: auto; overflow: visible; }
+.regalo-cuerpo, .regalo-tapa-caja { fill: var(--xmas-red); }
+.regalo-sombra { fill: var(--xmas-red-deep); }
+.regalo-cinta, .regalo-lazo { fill: var(--sun); }
+.regalo-tapa { transform-box: fill-box; transform-origin: 10% 100%; transition: transform 700ms var(--ease-spring); }
+.regalo.is-open .regalo-tapa { transform: translate(-10px, -48px) rotate(-18deg); }
+.regalo-premio {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 62%;
+  transform: translate(-50%, 0) scale(0.3);
+  opacity: 0;
+  transition: transform 800ms var(--ease-spring) 250ms, opacity 400ms 250ms;
+}
+.regalo.is-open .regalo-premio { opacity: 1; transform: translate(-50%, -78%) scale(1); }
+.road-regalo .regalo.is-open .regalo-premio { transform: translate(-50%, -98%) scale(1); }
+.regalo-premio--estrella { fill: var(--sun); width: 40%; }
+.regalo.is-open .regalo-premio--estrella { animation: estrella 3s ease-in-out 1.2s infinite; }
+.road-regalo {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 5rem;
+  text-align: center;
+}
+.road-regalo h4 { font-size: var(--fs-h3); }
+.road-regalo p { color: var(--text-muted); max-width: 32rem; margin: 0; }
+.road-regalo .regalo { width: 9.5rem; }
+.road-regalo .regalo-premio { width: 58%; filter: drop-shadow(0 10px 18px var(--ink-a25)); }
+
+/* Gracias en Navidad: regalo en vez de check y confeti */
+.navidad .thanks-check,
+.navidad .confetti { display: none; }
+.page-hero .regalo { width: 9rem; margin-bottom: 1rem; padding-top: 3.5rem; }
+html:not(.navidad) .regalo[data-regalo] { display: none; }
+.page-hero[data-nieve] { position: relative; overflow: hidden; }
+.page-hero[data-nieve] > .nieve { z-index: 0; }
+.page-hero[data-nieve] > .wrap { position: relative; z-index: 1; }
+.page-hero[data-nieve] .nieve-oscura { opacity: 1; }
+
+/* ── 404: el 0 es una esfera ── */
+.navidad .not-found-code span {
+  position: relative;
+  color: transparent;
+  width: 0.62em;
+  height: 0.62em;
+  margin-inline: 0.04em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--fs-from), var(--xmas-red-deep));
+  vertical-align: 0.02em;
+}
+.navidad .not-found-code span::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.07em);
+  top: -0.09em;
+  width: 0.14em;
+  height: 0.1em;
+  border-radius: 0.02em;
+  background: var(--sun);
+}
+.navidad .not-found-code span::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  top: 16%;
+  width: 0.14em;
+  height: 0.08em;
+  border-radius: 50%;
+  background: var(--white);
+  opacity: 0.4;
+  transform: rotate(-30deg);
+}
+
+/* ── Nosotros: saludo del equipo ── */
+.saludo-carta {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 1.5rem clamp(1.5rem, 5vw, 3.5rem) clamp(2rem, 5vw, 3rem);
+  border-radius: var(--radius-l);
+  background: var(--surface-dark);
+  color: var(--white);
+  text-align: center;
+  box-shadow: var(--shadow-l);
+}
+.saludo-luces { width: 100%; margin-bottom: 0.5rem; }
+.saludo-carta .eyebrow { color: var(--mint); }
+.saludo-carta h2 { font-size: var(--fs-h2); }
+.saludo-carta p { color: var(--white-a40); color: color-mix(in srgb, var(--white) 82%, transparent); font-size: var(--fs-lead); max-width: 36rem; margin: 0; }
+.saludo-carta .saludo-firma { font: 700 1.0625rem var(--font-display); color: var(--white); }
+.saludo-sello {
+  position: absolute;
+  right: clamp(-1rem, -2vw, -0.5rem);
+  bottom: -1.75rem;
+  width: clamp(5rem, 10vw, 7rem);
+  transform: rotate(12deg);
+}
+.saludo-sello circle { fill: var(--xmas-red); }
+.saludo-sello .sello-borde { fill: none; stroke: var(--white-a40); stroke-width: 2; stroke-dasharray: 4 4; }
+.saludo-sello .sello-estrella { fill: var(--sun); }
+.saludo-sello text { fill: var(--white); font: 800 15px var(--font-display); }
+.saludo-carta .guirnalda-cable { stroke: var(--white-a40); }
+.saludo-carta .guirnalda-casquillo { fill: var(--white-a40); }
+
+/* ── Contacto: el mensaje sale en un sobre ── */
+.sobre {
+  position: fixed;
+  z-index: 200;
+  width: 7rem;
+  pointer-events: none;
+  animation: sobre-vuela 1.6s var(--ease-out) forwards;
+}
+.sobre svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sobre-cuerpo { fill: var(--white); stroke: var(--brand); stroke-width: 3; }
+.sobre-solapa { fill: var(--brand-soft); stroke: var(--brand); stroke-width: 3; stroke-linejoin: round; transform-origin: 50% 0; transform-box: view-box; animation: sobre-cierra 0.5s ease-in forwards; }
+.sobre-sello { fill: var(--xmas-red); }
+@keyframes sobre-cierra { from { transform: scaleY(-1); } to { transform: scaleY(1); } }
+@keyframes sobre-vuela {
+  0%, 35% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; }
+  100% { transform: translate(40vw, -70vh) scale(0.4) rotate(-20deg); opacity: 0; }
+}
+
+/* ── Nochebuena: la estrella del árbol brilla más ── */
+.nochebuena .code-tree-star { width: 3rem; height: 3rem; filter: drop-shadow(0 0 14px var(--sun)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stat--navidad .copo, .navidad .road-step.is-visible .road-num, .regalo.is-open .regalo-premio--estrella { animation: none; }
+  .regalo-tapa, .regalo-premio { transition: none; }
+  .sobre { animation-duration: 0.01s; }
+  .sobre-solapa { animation: none; }
+}
+.navidad .gallery li figure { position: relative; }
+.stat--navidad .stat-value { display: inline-flex; align-items: flex-start; white-space: nowrap; }

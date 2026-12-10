@@ -437,16 +437,15 @@
     }
   }
 
-  function initGuirnalda(): void {
-    const header = document.getElementById("site-header");
-    if (!header) return;
+  // Dibuja una guirnalda de focos que ocupa todo el ancho de `contenedor` y se redibuja al cambiar el tamaño.
+  function dibujarGuirnalda(contenedor: HTMLElement): void {
     const svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("class", "guirnalda");
     svg.setAttribute("aria-hidden", "true");
-    header.appendChild(svg);
+    contenedor.appendChild(svg);
 
     function dibujar(): void {
-      const ancho = header!.clientWidth;
+      const ancho = contenedor.clientWidth;
       const paso = ancho < 600 ? 44 : 58;
       const tramos = Math.ceil(ancho / paso);
       let cable = "M0 2";
@@ -470,6 +469,20 @@
     });
   }
 
+  function initGuirnaldas(): void {
+    const header = document.getElementById("site-header");
+    if (header) dibujarGuirnalda(header);
+    // Galería del inicio: cordón con luces sobre las fotos
+    const galeria = document.querySelector<HTMLElement>(".gallery");
+    if (galeria) {
+      const luces = document.createElement("div");
+      luces.className = "gallery-luces";
+      luces.setAttribute("data-guirnalda", "");
+      galeria.before(luces);
+    }
+    document.querySelectorAll<HTMLElement>("[data-guirnalda]").forEach(dibujarGuirnalda);
+  }
+
   function initGorros(): void {
     const marcas: Array<[string, string]> = [[".site-header .brand", "gorro--logo"], [".wa-float", "gorro--wa"]];
     marcas.forEach(function ([selector, clase]): void {
@@ -482,61 +495,87 @@
     });
   }
 
-  function initNieve(): void {
-    const panel = document.querySelector<HTMLElement>(".hero-panel");
-    if (!panel) return;
+  // Fecha de hoy en Ecuador (UTC-5) y el próximo 1 de enero a medianoche de Ecuador.
+  function hoyEcuador(): Date { return new Date(Date.now() - 5 * 3600000); }
+  function proximoAnio(): number {
+    const h = hoyEcuador();
+    return h.getUTCMonth() === 11 ? h.getUTCFullYear() + 1 : h.getUTCFullYear();
+  }
+  function medianocheAnioNuevo(): number { return Date.UTC(proximoAnio(), 0, 1, 5, 0, 0); }
+
+  // Lienzo animado que cubre `caja`: nieve o fuegos artificiales. Se pausa fuera de pantalla.
+  function animarLienzo(caja: HTMLElement, modo: "nieve" | "fuegos", colores: string[]): void {
     const canvas = document.createElement("canvas");
     canvas.className = "nieve";
     canvas.setAttribute("aria-hidden", "true");
-    panel.appendChild(canvas);
+    caja.prepend(canvas);
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const color = getComputedStyle(document.documentElement).getPropertyValue("--white").trim() || "white";
 
-    type Copo = { x: number; y: number; r: number; v: number; fase: number };
-    let copos: Copo[] = [];
+    type Punto = { x: number; y: number; r: number; vx: number; vy: number; vida: number; color: string };
+    let puntos: Punto[] = [];
     let ancho = 0;
     let alto = 0;
+    const azar = (a: number, b: number): number => a + Math.random() * (b - a);
+    const color = (): string => colores[Math.floor(Math.random() * colores.length)];
+
+    function copo(y?: number): Punto {
+      return { x: azar(0, ancho), y: y ?? azar(0, alto), r: azar(1.6, 4.4), vx: 0, vy: azar(0.25, 0.85), vida: azar(0, 6.28), color: color() };
+    }
+    function explosion(): void {
+      const cx = azar(ancho * 0.15, ancho * 0.85);
+      const cy = azar(alto * 0.12, alto * 0.5);
+      const c = color();
+      for (let i = 0; i < 46; i++) {
+        const ang = (i / 46) * 6.283;
+        const vel = azar(1.2, 3.4);
+        puntos.push({ x: cx, y: cy, r: azar(1.4, 2.6), vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel, vida: 1, color: c });
+      }
+    }
 
     function medir(): void {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      ancho = panel!.clientWidth;
-      alto = panel!.clientHeight;
+      ancho = caja.clientWidth;
+      alto = caja.clientHeight;
       canvas.width = ancho * dpr;
       canvas.height = alto * dpr;
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!copos.length) {
-        copos = Array.from({ length: 60 }, function (): Copo {
-          return { x: Math.random() * ancho, y: Math.random() * alto, r: 1.6 + Math.random() * 3, v: 0.25 + Math.random() * 0.6, fase: Math.random() * 6.28 };
-        });
-      }
+      if (modo === "nieve" && !puntos.length) puntos = Array.from({ length: Math.round(Math.min(90, ancho / 9)) }, function (): Punto { return copo(); });
     }
 
     function pintar(): void {
       ctx!.clearRect(0, 0, ancho, alto);
-      ctx!.fillStyle = color;
-      copos.forEach(function (c): void {
-        ctx!.globalAlpha = 0.55 + c.r / 8;
+      puntos.forEach(function (p): void {
+        ctx!.globalAlpha = modo === "nieve" ? 0.5 + p.r / 9 : Math.max(p.vida, 0);
+        ctx!.fillStyle = p.color;
         ctx!.beginPath();
-        ctx!.arc(c.x, c.y, c.r, 0, 6.283);
+        ctx!.arc(p.x, p.y, p.r, 0, 6.283);
         ctx!.fill();
       });
     }
 
     let activo = false;
-    function cuadro(): void {
+    let siguiente = 0;
+    function cuadro(t: number): void {
       if (!activo) return;
-      copos.forEach(function (c): void {
-        c.fase += 0.012;
-        c.y += c.v;
-        c.x += Math.sin(c.fase) * 0.35;
-        if (c.y > alto + 4) { c.y = -4; c.x = Math.random() * ancho; }
-      });
+      if (modo === "nieve") {
+        puntos.forEach(function (p): void {
+          p.vida += 0.012;
+          p.y += p.vy;
+          p.x += Math.sin(p.vida) * 0.35;
+          if (p.y > alto + 5) Object.assign(p, copo(-5));
+        });
+      } else {
+        if (t > siguiente) { explosion(); siguiente = t + azar(500, 1100); }
+        puntos.forEach(function (p): void { p.x += p.vx; p.y += p.vy; p.vx *= 0.97; p.vy = p.vy * 0.97 + 0.035; p.vida -= 0.012; });
+        puntos = puntos.filter(function (p): boolean { return p.vida > 0; });
+      }
       pintar();
       requestAnimationFrame(cuadro);
     }
 
     medir();
+    if (modo === "fuegos" && reduceMotion.matches) { explosion(); puntos.forEach(function (p): void { p.x += p.vx * 18; p.y += p.vy * 18; }); }
     pintar();
     window.addEventListener("resize", function (): void { medir(); pintar(); });
     if (reduceMotion.matches || !("IntersectionObserver" in window)) return;
@@ -545,7 +584,116 @@
       if (visible && !activo) { activo = true; requestAnimationFrame(cuadro); }
       if (!visible) activo = false;
     });
-    visor.observe(panel);
+    visor.observe(caja);
+  }
+
+  function initNieve(): void {
+    const css = getComputedStyle(document.documentElement);
+    const token = (n: string): string => css.getPropertyValue(n).trim();
+    const html = document.documentElement.classList;
+    const panel = document.querySelector<HTMLElement>(".hero-panel");
+    if (panel) {
+      if (html.contains("anonuevo")) animarLienzo(panel, "fuegos", [token("--sun"), token("--mint"), token("--xmas-red"), token("--xmas-sky"), token("--white")]);
+      else animarLienzo(panel, "nieve", [token("--white")]);
+    }
+    // Fondos claros (gracias, 404): copos en azul suave para que se vean
+    document.querySelectorAll<HTMLElement>("[data-nieve]").forEach(function (caja): void {
+      animarLienzo(caja, "nieve", [token("--xmas-sky"), token("--brand-soft")]);
+    });
+  }
+
+  // Cuarta cifra del inicio: días que faltan para el año nuevo. Va antes de initReveal para que se anime.
+  function initContadorAnio(): void {
+    if (!document.documentElement.classList.contains("navidad")) return;
+    const stats = document.querySelector<HTMLElement>(".stats");
+    if (!stats) return;
+    const anio = proximoAnio();
+    const faltan = Math.ceil((medianocheAnioNuevo() - Date.now()) / 86400000);
+    const yaLlego = hoyEcuador().getUTCMonth() === 0;
+    const copo = '<svg class="copo" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 1h2v22h-2zM1 11h22v2H1zM3.5 5l1.4-1.4 15.6 15.6-1.4 1.4zM19.1 3.6l1.4 1.4L4.9 20.6l-1.4-1.4z"/></svg>';
+    const div = document.createElement("div");
+    div.className = "stat stat--navidad";
+    div.setAttribute("data-reveal", "");
+    div.style.setProperty("--i", "4");
+    div.innerHTML = yaLlego
+      ? `<dt class="visually-hidden">Año nuevo</dt><dd><span class="stat-value"><span data-count="${anio}">${anio}</span>${copo}</span><p class="stat-label">¡Feliz año nuevo! Empieza hoy</p></dd>`
+      : `<dt class="visually-hidden">Días para ${anio}</dt><dd><span class="stat-value"><span data-count="${faltan}">${faltan}</span>${copo}</span><p class="stat-label">${faltan === 1 ? "día" : "días"} para empezar tu ${anio}</p></dd>`;
+    stats.appendChild(div);
+  }
+
+  // 31 de diciembre: cuenta regresiva en la barra superior.
+  function initCuentaRegresiva(): void {
+    const huecos = document.querySelectorAll<HTMLElement>("[data-cuenta-2027]");
+    if (!huecos.length || !document.documentElement.classList.contains("findeano")) return;
+    const dos = (n: number): string => String(n).padStart(2, "0");
+    function tic(): void {
+      const ms = Math.max(0, medianocheAnioNuevo() - Date.now());
+      const h = Math.floor(ms / 3600000);
+      const m = Math.floor((ms % 3600000) / 60000);
+      const s = Math.floor((ms % 60000) / 1000);
+      const texto = `${h} h ${dos(m)} min ${dos(s)} s`;
+      huecos.forEach(function (el): void { el.textContent = texto; });
+    }
+    tic();
+    window.setInterval(tic, 1000);
+  }
+
+  // Caja de regalo: se abre al entrar en pantalla (o enseguida en la página de gracias).
+  const CAJA_REGALO =
+    '<svg class="regalo-caja" viewBox="0 0 200 190"><g class="regalo-tapa"><path class="regalo-lazo" d="M100 40 C78 6 50 14 60 34 C66 46 88 44 100 40 Z M100 40 C122 6 150 14 140 34 C134 46 112 44 100 40 Z"/>' +
+    '<rect class="regalo-tapa-caja" x="22" y="40" width="156" height="34" rx="6"/><rect class="regalo-cinta" x="90" y="40" width="20" height="34"/></g>' +
+    '<rect class="regalo-cuerpo" x="34" y="76" width="132" height="108" rx="6"/><rect class="regalo-sombra" x="34" y="76" width="132" height="14"/><rect class="regalo-cinta" x="90" y="76" width="20" height="108"/></svg>';
+
+  function abrirRegalos(): void {
+    // Programas: el camino de módulos termina en un regalo con la Macro Credencial
+    document.querySelectorAll<HTMLElement>(".road").forEach(function (road): void {
+      const bloque = document.createElement("div");
+      bloque.className = "road-regalo";
+      bloque.innerHTML =
+        `<div class="regalo" data-regalo-scroll aria-hidden="true"><img class="regalo-premio" src="img/micredencial.webp" alt="" width="218" height="343" loading="lazy">${CAJA_REGALO}</div>` +
+        "<h4>Tu regalo al final del camino</h4><p>Al terminar el programa recibes la Macro Credencial ESPOL, que certifica todo lo que aprendiste.</p>";
+      road.after(bloque);
+    });
+    const regalos = document.querySelectorAll<HTMLElement>("[data-regalo-scroll]");
+    if (!("IntersectionObserver" in window) || reduceMotion.matches) {
+      regalos.forEach(function (r): void { r.classList.add("is-open"); });
+    } else {
+      const visor = new IntersectionObserver(function (entradas, obs): void {
+        entradas.forEach(function (e): void {
+          if (!e.isIntersecting) return;
+          window.setTimeout(function (): void { e.target.classList.add("is-open"); }, 250);
+          obs.unobserve(e.target);
+        });
+      }, { threshold: 0.6 });
+      regalos.forEach(function (r): void { visor.observe(r); });
+    }
+    // Gracias: se abre solo al cargar
+    document.querySelectorAll<HTMLElement>("[data-regalo]").forEach(function (r): void {
+      window.setTimeout(function (): void { r.classList.add("is-open"); }, reduceMotion.matches ? 0 : 600);
+    });
+  }
+
+  // Contacto: cuando el mensaje se envía bien, un sobre se cierra y sale volando.
+  function initSobre(): void {
+    const form = document.querySelector<HTMLFormElement>("#contact-form");
+    const caja = document.querySelector<HTMLElement>(".form-feedback");
+    if (!form || !caja || !("MutationObserver" in window)) return;
+    const vigia = new MutationObserver(function (): void {
+      if (!caja.classList.contains("exito")) return;
+      const boton = form.querySelector<HTMLElement>("[type=submit]") || form;
+      const r = boton.getBoundingClientRect();
+      const sobre = document.createElement("div");
+      sobre.className = "sobre";
+      sobre.setAttribute("aria-hidden", "true");
+      sobre.style.left = r.left + r.width / 2 + "px";
+      sobre.style.top = r.top + r.height / 2 + "px";
+      sobre.innerHTML =
+        '<svg viewBox="0 0 120 84"><rect class="sobre-cuerpo" x="2" y="2" width="116" height="80" rx="6"/>' +
+        '<path class="sobre-solapa" d="M4 4 L60 48 L116 4 Z"/><circle class="sobre-sello" cx="60" cy="48" r="9"/></svg>';
+      document.body.appendChild(sobre);
+      window.setTimeout(function (): void { sobre.remove(); }, 1800);
+    });
+    vigia.observe(caja, { attributes: true, attributeFilter: ["class"] });
   }
 
   function initAnoViejo(): void {
@@ -604,12 +752,16 @@
 
   function initNavidad(): void {
     if (!document.documentElement.classList.contains("navidad")) return;
-    initGuirnalda();
+    initGuirnaldas();
     initGorros();
     initNieve();
     initAnoViejo();
+    initCuentaRegresiva();
+    abrirRegalos();
+    initSobre();
   }
 
+  initContadorAnio();
   initNav();
   initHeader();
   initReveal();

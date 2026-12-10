@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="css/site.css?v=2026-12-09">
-  <script>(function(c){c.add("js");try{var q=location.search,n=new Date(Date.now()-18e6),m=n.getUTCMonth(),d=n.getUTCDate(),v=/[?&]navidad=anoviejo\b/.test(q),p=v||/[?&]navidad=1\b/.test(q);if(p||m===11||(m===0&&d<=6))c.add("navidad");if(v||(!p&&((m===11&&d>=26)||(m===0&&d<=6))))c.add("anoviejo")}catch(e){}})(document.documentElement.classList);</script>
+  <link rel="stylesheet" href="css/site.css?v=2026-12-10">
+  <script>(function(c){c.add("js");try{var q=(location.search.match(/[?&]navidad=([a-z0-9]+)/)||[])[1],n=new Date(Date.now()-18e6),m=n.getUTCMonth(),d=n.getUTCDate(),f={navidad:m===11||(m===0&&d<=6),anoviejo:(m===11&&d>=26)||(m===0&&d<=6),nochebuena:m===11&&(d===24||d===25),findeano:m===11&&d===31,anonuevo:m===0&&d<=2};if(q){for(var k in f)f[k]=false;f.navidad=true;if(q in f)f[q]=true;if(q==="findeano"||q==="anonuevo")f.anoviejo=true}for(var j in f)if(f[j])c.add(j)}catch(e){}})(document.documentElement.classList);</script>
   <!-- Paste this right before your closing </head> tag -->
 <script type="text/javascript">
   (function(e,c){if(!c.__SV){var l,h;window.mixpanel=c;c._i=[];c.init=function(q,r,f){function t(d,a){var g=a.split(".");2==g.length&&(d=d[g[0]],a=g[1]);d[a]=function(){d.push([a].concat(Array.prototype.slice.call(arguments,0)))}}var b=c;"undefined"!==typeof f?b=c[f]=[]:f="mixpanel";b.people=b.people||[];b.toString=function(d){var a="mixpanel";"mixpanel"!==f&&(a+="."+f);d||(a+=" (stub)");return a};b.people.toString=function(){return b.toString(1)+".people (stub)"};l="disable time_event track track_pageview track_links track_forms track_with_groups add_group set_group remove_group register register_once alias unregister identify name_tag set_config reset opt_in_tracking opt_out_tracking has_opted_in_tracking has_opted_out_tracking clear_opt_in_out_tracking start_batch_senders start_session_recording stop_session_recording people.set people.set_once people.unset people.increment people.append people.union people.track_charge people.clear_charges people.delete_user people.remove".split(" ");
@@ -45,6 +45,9 @@
               <span class="promo-item promo-normal"><strong>Postulaciones abiertas 2026</strong></span>
               <span class="promo-item promo-normal"><strong>VIP PASS:</strong> tu programa + formación en GenAI</span>
               <a class="promo-cta promo-normal" href="solicita-informacion.html" tabindex="-1">¡Asegura tu pase VIP ahora!</a>
+              <span class="promo-item promo-nochebuena"><strong>¡Feliz Navidad!</strong> Que el 2027 te encuentre programando</span>
+              <span class="promo-item promo-findeano"><strong>Faltan <span data-cuenta-2027>unas horas</span></strong> para el 2027</span>
+              <a class="promo-cta promo-findeano" href="solicita-informacion.html">Empieza el año en tech</a>
               <span class="promo-item promo-navidad"><strong>Felices fiestas</strong> de parte de Coding Bootcamps ESPOL</span>
               <span class="promo-item promo-navidad"><strong>Este 2027,</strong> empieza a programar</span>
               <a class="promo-cta promo-navidad" href="solicita-informacion.html">Empieza tu 2027 en tech</a>
@@ -59,6 +62,9 @@
               <span class="promo-item promo-normal"><strong>Postulaciones abiertas 2026</strong></span>
               <span class="promo-item promo-normal"><strong>VIP PASS:</strong> tu programa + formación en GenAI</span>
               <a class="promo-cta promo-normal" href="solicita-informacion.html" tabindex="-1">¡Asegura tu pase VIP ahora!</a>
+              <span class="promo-item promo-nochebuena"><strong>¡Feliz Navidad!</strong> Que el 2027 te encuentre programando</span>
+              <span class="promo-item promo-findeano"><strong>Faltan <span data-cuenta-2027>unas horas</span></strong> para el 2027</span>
+              <a class="promo-cta promo-findeano" href="solicita-informacion.html" tabindex="-1">Empieza el año en tech</a>
               <span class="promo-item promo-navidad"><strong>Felices fiestas</strong> de parte de Coding Bootcamps ESPOL</span>
               <span class="promo-item promo-navidad"><strong>Este 2027,</strong> empieza a programar</span>
               <a class="promo-cta promo-navidad" href="solicita-informacion.html" tabindex="-1">Empieza tu 2027 en tech</a>
@@ -155,6 +161,20 @@
       </div>
     </section>
 
+
+    <!-- Temporada navideña (temporal, ver css/v2/navidad.css) -->
+    <section class="section saludo-equipo navidad-only" aria-labelledby="saludo-heading">
+      <div class="wrap">
+        <div class="saludo-carta" data-reveal="scale">
+          <div class="saludo-luces" data-guirnalda aria-hidden="true"></div>
+          <span class="eyebrow">Desde el Campus Gustavo Galindo</span>
+          <h2 id="saludo-heading">Felices fiestas de parte de todo el equipo</h2>
+          <p>Gracias por un año lleno de código, proyectos y nuevas carreras en tecnología. Que el 2027 te traiga muchas ganas de seguir aprendiendo. Nosotros estaremos aquí para acompañarte.</p>
+          <p class="saludo-firma">Equipo Coding Bootcamps ESPOL</p>
+          <svg class="saludo-sello" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/><circle class="sello-borde" cx="60" cy="60" r="46"/><path class="sello-estrella" d="M60 30l7.4 15.6 17 2.2-12.6 11.8 3.3 16.9L60 68.2l-15.1 8.3 3.3-16.9-12.6-11.8 17-2.2z"/><text x="60" y="96" text-anchor="middle">2027</text></svg>
+        </div>
+      </div>
+    </section>
 
     <section class="section section--paper-2 has-pattern" id="equipo" aria-labelledby="equipo-heading">
       <div class="wrap">
