@@ -418,6 +418,198 @@
     });
   }
 
+  /* ── Temporada navideña (temporal, 1 dic – 6 ene) ──
+     El script del <head> pone html.navidad / html.anoviejo según la fecha (o ?navidad=1).
+     Aquí se agregan las piezas decorativas: guirnalda, gorritos, nieve y el Año Viejo.
+     Estilos en css/v2/navidad.css. */
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const GORRO =
+    '<svg viewBox="0 0 40 32" aria-hidden="true"><path class="gorro-tela" d="M3 24 Q8 4 28 5 Q36 6 37 14 Q30 11 27 24 Z"/>' +
+    '<path class="gorro-sombra" d="M27 24 Q30 11 37 14 Q33 13 30 24 Z"/><rect class="gorro-borde" x="1" y="20" width="30" height="8" rx="4"/>' +
+    '<circle class="gorro-pompon" cx="36.5" cy="15" r="3.8"/></svg>';
+
+  function trackNavidad(evento: string, props: object = {}): void {
+    try {
+      const mp = (window as unknown as { mixpanel?: { track?: (event: string, props: object) => void } }).mixpanel;
+      if (mp && typeof mp.track === "function") mp.track(evento, props);
+    } catch {
+      // Un tracker bloqueado no debe romper nada.
+    }
+  }
+
+  function initGuirnalda(): void {
+    const header = document.getElementById("site-header");
+    if (!header) return;
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "guirnalda");
+    svg.setAttribute("aria-hidden", "true");
+    header.appendChild(svg);
+
+    function dibujar(): void {
+      const ancho = header!.clientWidth;
+      const paso = ancho < 600 ? 44 : 58;
+      const tramos = Math.ceil(ancho / paso);
+      let cable = "M0 2";
+      let focos = "";
+      for (let i = 0; i < tramos; i++) {
+        const x = i * paso;
+        cable += ` Q${x + paso / 2} 22 ${x + paso} 2`;
+        const cx = x + paso / 2;
+        focos +=
+          `<rect class="guirnalda-casquillo" x="${cx - 2.5}" y="11" width="5" height="5" rx="1"/>` +
+          `<ellipse class="guirnalda-foco c${i % 4}" cx="${cx}" cy="21" rx="4.2" ry="6" style="animation-delay:${((i * 7) % 5) * 0.4}s"/>`;
+      }
+      svg.setAttribute("width", String(ancho));
+      svg.innerHTML = `<path class="guirnalda-cable" d="${cable}"/>${focos}`;
+    }
+    dibujar();
+    let espera = 0;
+    window.addEventListener("resize", function (): void {
+      window.clearTimeout(espera);
+      espera = window.setTimeout(dibujar, 150);
+    });
+  }
+
+  function initGorros(): void {
+    const marcas: Array<[string, string]> = [[".site-header .brand", "gorro--logo"], [".wa-float", "gorro--wa"]];
+    marcas.forEach(function ([selector, clase]): void {
+      const el = document.querySelector<HTMLElement>(selector);
+      if (!el) return;
+      const gorro = document.createElement("span");
+      gorro.className = "gorro " + clase;
+      gorro.innerHTML = GORRO;
+      el.appendChild(gorro);
+    });
+  }
+
+  function initNieve(): void {
+    const panel = document.querySelector<HTMLElement>(".hero-panel");
+    if (!panel) return;
+    const canvas = document.createElement("canvas");
+    canvas.className = "nieve";
+    canvas.setAttribute("aria-hidden", "true");
+    panel.appendChild(canvas);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const color = getComputedStyle(document.documentElement).getPropertyValue("--white").trim() || "white";
+
+    type Copo = { x: number; y: number; r: number; v: number; fase: number };
+    let copos: Copo[] = [];
+    let ancho = 0;
+    let alto = 0;
+
+    function medir(): void {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ancho = panel!.clientWidth;
+      alto = panel!.clientHeight;
+      canvas.width = ancho * dpr;
+      canvas.height = alto * dpr;
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!copos.length) {
+        copos = Array.from({ length: 60 }, function (): Copo {
+          return { x: Math.random() * ancho, y: Math.random() * alto, r: 1.6 + Math.random() * 3, v: 0.25 + Math.random() * 0.6, fase: Math.random() * 6.28 };
+        });
+      }
+    }
+
+    function pintar(): void {
+      ctx!.clearRect(0, 0, ancho, alto);
+      ctx!.fillStyle = color;
+      copos.forEach(function (c): void {
+        ctx!.globalAlpha = 0.55 + c.r / 8;
+        ctx!.beginPath();
+        ctx!.arc(c.x, c.y, c.r, 0, 6.283);
+        ctx!.fill();
+      });
+    }
+
+    let activo = false;
+    function cuadro(): void {
+      if (!activo) return;
+      copos.forEach(function (c): void {
+        c.fase += 0.012;
+        c.y += c.v;
+        c.x += Math.sin(c.fase) * 0.35;
+        if (c.y > alto + 4) { c.y = -4; c.x = Math.random() * ancho; }
+      });
+      pintar();
+      requestAnimationFrame(cuadro);
+    }
+
+    medir();
+    pintar();
+    window.addEventListener("resize", function (): void { medir(); pintar(); });
+    if (reduceMotion.matches || !("IntersectionObserver" in window)) return;
+    const visor = new IntersectionObserver(function (entradas): void {
+      const visible = entradas[0].isIntersecting;
+      if (visible && !activo) { activo = true; requestAnimationFrame(cuadro); }
+      if (!visible) activo = false;
+    });
+    visor.observe(panel);
+  }
+
+  function initAnoViejo(): void {
+    const sec = document.querySelector<HTMLElement>("[data-anoviejo]");
+    const form = sec?.querySelector<HTMLFormElement>("[data-anoviejo-form]");
+    const input = sec?.querySelector<HTMLInputElement>("#anoviejo-excusa");
+    const fin = sec?.querySelector<HTMLElement>("[data-anoviejo-fin]");
+    const msg = sec?.querySelector<HTMLElement>("[data-anoviejo-msg]");
+    const l1 = sec?.querySelector<SVGTSpanElement>("[data-av-l1]");
+    const l2 = sec?.querySelector<SVGTSpanElement>("[data-av-l2]");
+    if (!sec || !form || !input || !fin || !msg || !l1 || !l2) return;
+    if (!document.documentElement.classList.contains("anoviejo")) return;
+
+    // Parte la excusa en dos líneas para el cartel del monigote.
+    function escribirCartel(texto: string): void {
+      const palabras = texto.split(/\s+/);
+      let a = "";
+      while (palabras.length && (a + " " + palabras[0]).trim().length <= 14) a = (a + " " + palabras.shift()).trim();
+      let b = palabras.join(" ");
+      if (b.length > 15) b = b.slice(0, 14) + "…";
+      l1!.textContent = a || texto.slice(0, 14);
+      l2!.textContent = b;
+    }
+
+    sec.querySelectorAll<HTMLButtonElement>("[data-excusa]").forEach(function (chip): void {
+      chip.addEventListener("click", function (): void {
+        input!.value = chip.dataset.excusa || "";
+        escribirCartel(input!.value);
+        input!.focus();
+      });
+    });
+    input.addEventListener("input", function (): void { escribirCartel(input!.value.trim() || "No tengo tiempo"); });
+
+    form.addEventListener("submit", function (e): void {
+      e.preventDefault();
+      const excusa = input!.value.trim() || "No tengo tiempo";
+      escribirCartel(excusa);
+      sec!.classList.add("is-burning");
+      form!.hidden = true;
+      trackNavidad("Navidad: año viejo quemado");
+      window.setTimeout(function (): void {
+        msg!.textContent = "Chao, “" + excusa + "”. El 2027 empieza sin excusas.";
+        fin!.hidden = false;
+      }, reduceMotion.matches ? 0 : 2600);
+    });
+
+    sec.querySelector<HTMLButtonElement>("[data-anoviejo-otra]")?.addEventListener("click", function (): void {
+      sec!.classList.remove("is-burning");
+      fin!.hidden = true;
+      form!.hidden = false;
+      input!.value = "";
+      escribirCartel("No tengo tiempo");
+      input!.focus();
+    });
+  }
+
+  function initNavidad(): void {
+    if (!document.documentElement.classList.contains("navidad")) return;
+    initGuirnalda();
+    initGorros();
+    initNieve();
+    initAnoViejo();
+  }
+
   initNav();
   initHeader();
   initReveal();
@@ -429,4 +621,5 @@
   initTabs();
   initRoster();
   initProgramTracking();
+  initNavidad();
 })();

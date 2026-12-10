@@ -132,6 +132,14 @@
   --promo-h: 2.5rem;
   --top-offset: calc(var(--header-h) + var(--promo-h));
 
+  /* Temporada navideña (1 dic – 6 ene; ver css/v2/navidad.css e initNavidad() en ts/sitio.ts) */
+  --xmas-red: #e0364f;
+  --xmas-red-deep: #a8183a;
+  --xmas-flame: #ff8a3d;
+  --xmas-ash: #4a4c5e;
+  --xmas-sky: #6f8cff;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
   /* Sombras y movimiento */
   --shadow-s: 0 2px 10px rgba(3, 5, 65, 0.06);
   --shadow-m: 0 18px 40px -18px rgba(3, 5, 65, 0.28);
