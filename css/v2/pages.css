@@ -624,10 +624,9 @@ html:not(.js) .roster-panel { grid-template-rows: 1fr; }
 .about-hero-photo { position: relative; }
 .about-hero-photo img {
   width: 100%;
+  height: auto;
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-l);
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
 }
 @media (min-width: 960px) { .about-hero { grid-template-columns: 1.05fr 0.95fr; } }
 
