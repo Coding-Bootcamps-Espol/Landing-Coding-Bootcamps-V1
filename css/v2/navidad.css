@@ -1,0 +1,441 @@
+/* ═══════════ Temporada navideña (temporal) ═══════════
+   Se activa solo con la clase html.navidad (1 dic – 6 ene, hora de Ecuador) que pone
+   el script del <head>; html.anoviejo (26 dic – 6 ene) cambia el árbol por el Año Viejo.
+   Vista previa cualquier día: ?navidad=1 o ?navidad=anoviejo.
+   Para quitarla: este archivo + su import, initNavidad() en ts/sitio.ts, los bloques
+   .navidad-only de index.html, los .promo-navidad de la barra y los tokens --xmas-*. */
+
+/* Lo de temporada no existe fuera de fecha */
+html:not(.navidad) .navidad-only,
+html:not(.navidad) .promo-navidad,
+html:not(.anoviejo) .anoviejo-only,
+html.navidad .promo-normal,
+html.anoviejo .proposito { display: none; }
+
+/* ── Guirnalda de luces bajo el header ── */
+.guirnalda {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: 34px;
+  overflow: visible;
+  pointer-events: none;
+}
+.guirnalda-cable { fill: none; stroke: var(--ink-a85); stroke-width: 1.5; }
+.guirnalda-casquillo { fill: var(--ink-2); }
+.guirnalda-foco { animation: foco 2.4s ease-in-out infinite; }
+.guirnalda-foco.c0 { fill: var(--sun); }
+.guirnalda-foco.c1 { fill: var(--mint); }
+.guirnalda-foco.c2 { fill: var(--xmas-red); }
+.guirnalda-foco.c3 { fill: var(--xmas-sky); }
+@keyframes foco { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+/* ── Gorritos (logo y burbuja de WhatsApp) ── */
+.brand { position: relative; }
+.gorro { position: absolute; pointer-events: none; }
+.gorro svg { display: block; width: 100%; height: auto; }
+.gorro-tela { fill: var(--xmas-red); }
+.gorro-sombra { fill: var(--xmas-red-deep); }
+.gorro-borde, .gorro-pompon { fill: var(--white); }
+.gorro--logo { left: -0.55rem; top: -0.8rem; width: 2rem; transform: rotate(-16deg); }
+.gorro--wa { right: -0.6rem; top: -1.35rem; width: 2.7rem; transform: rotate(14deg); }
+
+/* ── Nieve sobre el panel de la foto del inicio ── */
+.navidad .hero-panel { overflow: hidden; }
+.nieve { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* ── Elige tu esfera (encima de las tarjetas de programas) ── */
+.esferas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: -1rem 0 1.5rem;
+}
+/* Cordón del que cuelgan las esferas */
+.esferas { position: relative; }
+.esferas::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(100% / 6) auto;
+  border-top: 1.5px solid var(--line-strong);
+  pointer-events: none;
+}
+.esfera {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  color: var(--ink);
+  text-decoration: none;
+  transform-origin: 50% 0;
+  animation: esfera-vaiven 5s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -1.6s);
+}
+.esfera svg { width: clamp(4.5rem, 12vw, 7.5rem); height: auto; overflow: visible; }
+.esfera span { font-family: var(--font-display); font-weight: 700; font-size: 0.9375rem; text-align: center; }
+.esfera-hilo { stroke: var(--line-strong); stroke-width: 1.5; }
+.esfera-tapa { fill: var(--sun); }
+.esfera-brillo { fill: var(--white); opacity: 0.35; }
+.esfera-franja { fill: none; stroke: var(--white-a30); stroke-width: 3; }
+.esfera--fs .s1 { stop-color: var(--fs-from); }
+.esfera--fs .s2 { stop-color: var(--fs-to); }
+.esfera--ds .s1 { stop-color: var(--ds-from); }
+.esfera--ds .s2 { stop-color: var(--ds-to); }
+.esfera--bda .s1 { stop-color: var(--bda-from); }
+.esfera--bda .s2 { stop-color: var(--bda-to); }
+.esfera:hover,
+.esfera:focus-visible { animation: none; transform: translateY(-4px) rotate(-4deg); }
+.esfera:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: var(--radius-s); }
+@keyframes esfera-vaiven { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+/* ── Propósito 2027 con árbol hecho de código ── */
+.proposito-layout { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+.proposito-copy h2 { font-size: var(--fs-h2); margin: 0.75rem 0 1rem; }
+.proposito-copy > p { font-size: var(--fs-lead); color: var(--text-muted, var(--ink-2)); max-width: 34rem; margin-bottom: 1.75rem; }
+@media (min-width: 960px) { .proposito-layout { grid-template-columns: 1fr 1fr; } }
+
+.code-tree {
+  margin: 0;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  background: var(--ink);
+  box-shadow: var(--shadow-l);
+}
+.code-tree-bar { display: flex; align-items: center; gap: 0.4rem; padding: 0.8rem 1rem; background: var(--ink-2); }
+.code-tree-bar i { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--white-a20); }
+.code-tree-bar span { margin-left: 0.6rem; font: 500 0.8125rem var(--font-mono); color: var(--white-a40); }
+.code-tree-body {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem) 1rem;
+  font-family: var(--font-mono);
+}
+.code-tree-star { width: 2.25rem; height: 2.25rem; fill: var(--sun); margin-bottom: 0.25rem; animation: estrella 3s ease-in-out infinite; }
+.code-tree-body code {
+  font-size: clamp(0.75rem, 1.6vw, 0.95rem);
+  white-space: nowrap;
+  animation: linea 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.35s);
+}
+.code-tree-body .k0 { color: var(--mint); }
+.code-tree-body .k1 { color: var(--sun); }
+.code-tree-body .k2 { color: var(--xmas-red); }
+.code-tree-body .k3 { color: var(--xmas-sky); }
+.code-tree-body .tronco { color: var(--white-a40); animation: none; }
+@keyframes linea { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes estrella { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.12) rotate(8deg); } }
+
+/* ── Quema tu Año Viejo (26 dic – 6 ene) ── */
+.anoviejo-form { display: grid; gap: 1rem; max-width: 32rem; }
+.anoviejo-form[hidden] { display: none; }
+.anoviejo-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.anoviejo-row .field { flex: 1 1 14rem; }
+.anoviejo-sugerencias { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.anoviejo-chip {
+  padding: 0.45rem 0.9rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--ink);
+  font: 500 0.875rem var(--font-body);
+  cursor: pointer;
+  transition: border-color var(--dur), transform var(--dur) var(--ease-out);
+}
+.anoviejo-chip:hover, .anoviejo-chip:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+.anoviejo-fin { display: grid; gap: 1.25rem; max-width: 32rem; }
+.anoviejo-fin[hidden] { display: none; }
+.anoviejo-msg { font: 700 1.375rem/1.3 var(--font-display); margin: 0; }
+
+.anoviejo-stage {
+  margin: 0;
+  border-radius: var(--radius-m);
+  background: var(--ink);
+  box-shadow: var(--shadow-l);
+  overflow: hidden;
+}
+.anoviejo-stage svg { display: block; width: 100%; height: auto; max-height: min(26rem, 70vh); margin-inline: auto; }
+.av-suelo { fill: var(--ink-2); }
+.av-ceniza { fill: var(--xmas-ash); opacity: 0; transition: opacity 0.8s 1.6s; }
+.av-pantalon { fill: var(--brand); }
+.av-camisa { fill: var(--mint); }
+.av-piel { fill: var(--paper-2); }
+.av-ojos { fill: var(--ink); }
+.av-sombrero { fill: var(--sun); }
+.av-cartel { fill: var(--white); }
+.av-palo { fill: var(--sun); }
+.av-texto { fill: var(--ink); font: 700 15px var(--font-display); }
+.monigote * { transition: fill 1.4s 0.3s; }
+.monigote { transition: opacity 0.9s 1.9s, transform 0.9s 1.9s; transform-origin: 160px 330px; }
+.llamas { transform-origin: 160px 340px; transform: scaleY(0); opacity: 0; }
+.llama-a { fill: var(--xmas-flame); }
+.llama-b { fill: var(--sun); }
+.llama-c { fill: var(--xmas-red); }
+.chispa { fill: var(--sun); opacity: 0; }
+
+.is-burning .monigote * { fill: var(--xmas-ash); }
+.is-burning .av-texto { fill: var(--paper-2); }
+.is-burning .monigote { opacity: 0; transform: scaleY(0.2); }
+.is-burning .av-ceniza { opacity: 1; }
+.is-burning .llamas { animation: llamas 3s ease-in-out forwards; }
+.is-burning .llamas path { transform-box: fill-box; transform-origin: 50% 100%; animation: titilar 0.45s ease-in-out infinite alternate; }
+.is-burning .llamas .llama-b { animation-duration: 0.35s; }
+.is-burning .chispa { animation: chispa 1.6s ease-out infinite; animation-delay: calc(var(--i) * 0.25s); }
+@keyframes llamas { 0% { transform: scaleY(0); opacity: 0; } 15% { opacity: 1; } 30%, 70% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(0.15); opacity: 0.6; } }
+@keyframes titilar { from { transform: scale(1, 1); } to { transform: scale(0.9, 1.08); } }
+@keyframes chispa { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-140px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .guirnalda-foco, .esfera, .code-tree-star, .code-tree-body code { animation: none; }
+  .monigote, .monigote *, .av-ceniza { transition: none; }
+  .is-burning .llamas { animation: none; transform: scaleY(0.3); opacity: 0.8; }
+  .is-burning .llamas path, .is-burning .chispa { animation: none; }
+}
+@media (max-width: 600px) {
+  .esferas { gap: 0.5rem; margin-top: -0.5rem; }
+  .esfera span { font-size: 0.8125rem; }
+}
+
+/* ═══ Segunda ronda: más secciones ═══ */
+html:not(.navidad) .navidad-only,
+html.navidad .navidad-hide,
+html:not(.nochebuena) .promo-nochebuena,
+html:not(.findeano) .promo-findeano { display: none; }
+
+/* Guirnalda reutilizable (la dibuja initNavidad en cualquier [data-guirnalda]) */
+[data-guirnalda] { position: relative; height: 34px; }
+[data-guirnalda] .guirnalda { top: 0; }
+
+/* ── Cifras del inicio: “días para 2027” ── */
+.navidad .stat--navidad .stat-value em { color: var(--xmas-red); }
+.stat--navidad .copo { width: 0.55em; height: 0.55em; fill: var(--xmas-sky); margin-left: 0.15em; vertical-align: 0.35em; animation: copo-gira 8s linear infinite; }
+@keyframes copo-gira { to { transform: rotate(360deg); } }
+@media (min-width: 960px) { .navidad .stats { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 767px) { .navidad .stat--navidad { grid-column: 1 / -1; } }
+
+/* ── Tecnologías colgadas como adornos de una guirnalda ── */
+.navidad .tech-group {
+  padding-top: 2.6rem;
+  background:
+    radial-gradient(circle at 50% 50%, var(--sun) 0 4px, transparent 4.5px) 14px 2px / 224px 12px repeat-x,
+    radial-gradient(circle at 50% 50%, var(--mint) 0 4px, transparent 4.5px) 70px 2px / 224px 12px repeat-x,
+    radial-gradient(circle at 50% 50%, var(--xmas-red) 0 4px, transparent 4.5px) 126px 2px / 224px 12px repeat-x,
+    radial-gradient(circle at 50% 50%, var(--xmas-sky) 0 4px, transparent 4.5px) 182px 2px / 224px 12px repeat-x,
+    linear-gradient(var(--line-strong), var(--line-strong)) 0 7px / 100% 1.5px repeat-x;
+}
+.navidad .tech-card { --hilo: 1.6rem; overflow: visible; }
+.navidad .tech-card:nth-child(3n+2) { margin-top: 0.9rem; --hilo: 2.5rem; }
+.navidad .tech-card:nth-child(3n) { margin-top: 0.45rem; --hilo: 2.05rem; }
+.navidad .tech-card::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 1.5px;
+  height: var(--hilo);
+  background: var(--line-strong);
+}
+.navidad .tech-card::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.45rem);
+  top: -0.45rem;
+  width: 0.9rem;
+  height: 0.5rem;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--sun);
+}
+
+/* ── Galería: fotos tipo polaroid colgadas de una guirnalda ── */
+.navidad .gallery-luces { margin-bottom: 0.5rem; }
+.navidad .gallery li {
+  padding: 0.5rem 0.5rem 0;
+  background: var(--white);
+  box-shadow: var(--shadow-m);
+  border-radius: var(--radius-s);
+  transform: rotate(var(--giro, 0deg));
+}
+.navidad .gallery li:nth-child(odd) { --giro: -1.2deg; }
+.navidad .gallery li:nth-child(even) { --giro: 1deg; }
+.navidad .gallery li figure { border-radius: calc(var(--radius-s) - 4px); overflow: hidden; }
+.navidad .gallery { overflow: visible; padding-top: 0.6rem; }
+.navidad .gallery li { overflow: visible; }
+
+/* ── Programas: el camino de módulos se enciende como luces ── */
+.navidad .road-num { transition: background 600ms var(--ease-out), box-shadow 600ms var(--ease-out), color 600ms, border-color 600ms; }
+.navidad .road-num::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.45rem);
+  top: -0.55rem;
+  width: 0.9rem;
+  height: 0.55rem;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--ink-2);
+}
+.navidad .road-step { --foco: var(--sun); --foco-txt: var(--ink); }
+.navidad .road-step:nth-child(4n+2) { --foco: var(--mint); }
+.navidad .road-step:nth-child(4n+3) { --foco: var(--xmas-red); --foco-txt: var(--white); }
+.navidad .road-step:nth-child(4n) { --foco: var(--xmas-sky); --foco-txt: var(--white); }
+html.navidad:not(.js) .road-num,
+.navidad .road-step.is-visible .road-num {
+  background: var(--foco);
+  border-color: var(--foco);
+  color: var(--foco-txt);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--foco) 25%, transparent), 0 0 26px var(--foco);
+}
+.navidad .road-step.is-visible .road-num { animation: foco-nodo 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 0.4s); }
+@keyframes foco-nodo { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--foco) 15%, transparent), 0 0 12px var(--foco); } }
+.navidad .road-step.is-prep .road-num::after {
+  content: "";
+  position: absolute;
+  top: -1.9rem;
+  left: calc(50% - 0.8rem);
+  width: 1.6rem;
+  height: 1.6rem;
+  background: var(--sun);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.navidad .road-step.is-prep .road-num::before { content: none; }
+
+/* ── Caja de regalo (fin del camino y página de gracias) ── */
+.regalo { position: relative; width: 11rem; margin-inline: auto; }
+.regalo-caja { display: block; width: 100%; height: auto; overflow: visible; }
+.regalo-cuerpo, .regalo-tapa-caja { fill: var(--xmas-red); }
+.regalo-sombra { fill: var(--xmas-red-deep); }
+.regalo-cinta, .regalo-lazo { fill: var(--sun); }
+.regalo-tapa { transform-box: fill-box; transform-origin: 10% 100%; transition: transform 700ms var(--ease-spring); }
+.regalo.is-open .regalo-tapa { transform: translate(-10px, -48px) rotate(-18deg); }
+.regalo-premio {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 62%;
+  transform: translate(-50%, 0) scale(0.3);
+  opacity: 0;
+  transition: transform 800ms var(--ease-spring) 250ms, opacity 400ms 250ms;
+}
+.regalo.is-open .regalo-premio { opacity: 1; transform: translate(-50%, -78%) scale(1); }
+.road-regalo .regalo.is-open .regalo-premio { transform: translate(-50%, -98%) scale(1); }
+.regalo-premio--estrella { fill: var(--sun); width: 40%; }
+.regalo.is-open .regalo-premio--estrella { animation: estrella 3s ease-in-out 1.2s infinite; }
+.road-regalo {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 5rem;
+  text-align: center;
+}
+.road-regalo h4 { font-size: var(--fs-h3); }
+.road-regalo p { color: var(--text-muted); max-width: 32rem; margin: 0; }
+.road-regalo .regalo { width: 9.5rem; }
+.road-regalo .regalo-premio { width: 58%; filter: drop-shadow(0 10px 18px var(--ink-a25)); }
+
+/* Gracias en Navidad: regalo en vez de check y confeti */
+.navidad .thanks-check,
+.navidad .confetti { display: none; }
+.page-hero .regalo { width: 9rem; margin-bottom: 1rem; padding-top: 3.5rem; }
+html:not(.navidad) .regalo[data-regalo] { display: none; }
+.page-hero[data-nieve] { position: relative; overflow: hidden; }
+.page-hero[data-nieve] > .nieve { z-index: 0; }
+.page-hero[data-nieve] > .wrap { position: relative; z-index: 1; }
+.page-hero[data-nieve] .nieve-oscura { opacity: 1; }
+
+/* ── 404: el 0 es una esfera ── */
+.navidad .not-found-code span {
+  position: relative;
+  color: transparent;
+  width: 0.62em;
+  height: 0.62em;
+  margin-inline: 0.04em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--fs-from), var(--xmas-red-deep));
+  vertical-align: 0.02em;
+}
+.navidad .not-found-code span::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.07em);
+  top: -0.09em;
+  width: 0.14em;
+  height: 0.1em;
+  border-radius: 0.02em;
+  background: var(--sun);
+}
+.navidad .not-found-code span::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  top: 16%;
+  width: 0.14em;
+  height: 0.08em;
+  border-radius: 50%;
+  background: var(--white);
+  opacity: 0.4;
+  transform: rotate(-30deg);
+}
+
+/* ── Nosotros: saludo del equipo ── */
+.saludo-carta {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 1.5rem clamp(1.5rem, 5vw, 3.5rem) clamp(2rem, 5vw, 3rem);
+  border-radius: var(--radius-l);
+  background: var(--surface-dark);
+  color: var(--white);
+  text-align: center;
+  box-shadow: var(--shadow-l);
+}
+.saludo-luces { width: 100%; margin-bottom: 0.5rem; }
+.saludo-carta .eyebrow { color: var(--mint); }
+.saludo-carta h2 { font-size: var(--fs-h2); }
+.saludo-carta p { color: var(--white-a40); color: color-mix(in srgb, var(--white) 82%, transparent); font-size: var(--fs-lead); max-width: 36rem; margin: 0; }
+.saludo-carta .saludo-firma { font: 700 1.0625rem var(--font-display); color: var(--white); }
+.saludo-sello {
+  position: absolute;
+  right: clamp(-1rem, -2vw, -0.5rem);
+  bottom: -1.75rem;
+  width: clamp(5rem, 10vw, 7rem);
+  transform: rotate(12deg);
+}
+.saludo-sello circle { fill: var(--xmas-red); }
+.saludo-sello .sello-borde { fill: none; stroke: var(--white-a40); stroke-width: 2; stroke-dasharray: 4 4; }
+.saludo-sello .sello-estrella { fill: var(--sun); }
+.saludo-sello text { fill: var(--white); font: 800 15px var(--font-display); }
+.saludo-carta .guirnalda-cable { stroke: var(--white-a40); }
+.saludo-carta .guirnalda-casquillo { fill: var(--white-a40); }
+
+/* ── Contacto: el mensaje sale en un sobre ── */
+.sobre {
+  position: fixed;
+  z-index: 200;
+  width: 7rem;
+  pointer-events: none;
+  animation: sobre-vuela 1.6s var(--ease-out) forwards;
+}
+.sobre svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sobre-cuerpo { fill: var(--white); stroke: var(--brand); stroke-width: 3; }
+.sobre-solapa { fill: var(--brand-soft); stroke: var(--brand); stroke-width: 3; stroke-linejoin: round; transform-origin: 50% 0; transform-box: view-box; animation: sobre-cierra 0.5s ease-in forwards; }
+.sobre-sello { fill: var(--xmas-red); }
+@keyframes sobre-cierra { from { transform: scaleY(-1); } to { transform: scaleY(1); } }
+@keyframes sobre-vuela {
+  0%, 35% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; }
+  100% { transform: translate(40vw, -70vh) scale(0.4) rotate(-20deg); opacity: 0; }
+}
+
+/* ── Nochebuena: la estrella del árbol brilla más ── */
+.nochebuena .code-tree-star { width: 3rem; height: 3rem; filter: drop-shadow(0 0 14px var(--sun)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stat--navidad .copo, .navidad .road-step.is-visible .road-num, .regalo.is-open .regalo-premio--estrella { animation: none; }
+  .regalo-tapa, .regalo-premio { transition: none; }
+  .sobre { animation-duration: 0.01s; }
+  .sobre-solapa { animation: none; }
+}
+.navidad .gallery li figure { position: relative; }
+.stat--navidad .stat-value { display: inline-flex; align-items: flex-start; white-space: nowrap; }
