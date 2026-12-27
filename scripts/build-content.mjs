@@ -15,6 +15,12 @@ const TEMAS = [
   ["admision", "Admisión"],
   ["certificacion", "Certificación y empleo"],
 ];
+// Eventos de la galería que no son de una cohorte. Cada tipo tiene su carpeta en
+// contenido/ y en img/, su formulario en .pages.yml, y su sección y filtro en la página.
+const EVENTOS = {
+  empleabilidad: { titulo: "Empleabilidad", antetitulo: "Después del bootcamp", texto: "Talleres, ferias y encuentros con empresas.", ancla: "evento" },
+  general: { titulo: "General", antetitulo: "Todas las cohortes juntas", texto: "Celebraciones y encuentros donde se integran todas nuestras cohortes.", ancla: "general" },
+};
 const PROGRAMAS = { fs: "Full Stack Development", ds: "Data Science", bda: "Business Data Analytics" };
 
 const leer = (archivo) => JSON.parse(readFileSync(join(root, "contenido", archivo), "utf8"));
@@ -141,13 +147,13 @@ function bloquesGaleria() {
   };
 }
 
-// Cohortes y eventos de empleabilidad: un JSON por álbum de fotos.
+// Cohortes y eventos: un JSON por álbum de fotos.
 function leerAlbumes(tipo) {
   const carpeta = join(root, "contenido", tipo);
   if (!existsSync(carpeta)) return [];
   return readdirSync(carpeta).filter((f) => f.endsWith(".json")).map((f) => {
     const album = leer(`${tipo}/${f}`);
-    return { ...album, id: f.slice(0, -5), nombre: limpio(album.nombre) };
+    return { ...album, tipo, id: f.slice(0, -5), nombre: limpio(album.nombre) };
   })
     .filter((c) => {
       // Sin la autorización marcada, el álbum se queda como borrador.
@@ -172,18 +178,20 @@ function mesYAnio(fecha) {
 
 function bloquesCohortes() {
   const cohortes = leerAlbumes("cohortes");
-  const eventos = leerAlbumes("empleabilidad");
+  const eventos = Object.keys(EVENTOS).map((tipo) => ({ tipo, ...EVENTOS[tipo], albumes: leerAlbumes(tipo) })).filter((e) => e.albumes.length);
   const presentes = Object.keys(PROGRAMAS).filter((p) => cohortes.some((c) => c.programa === p));
   const filtro = (valor, texto, activo) => `<button class="chip" type="button" data-filtro="${valor}" aria-pressed="${activo}">${texto}</button>`;
-  const categorias = [...presentes.map((p) => [p, PROGRAMAS[p]]), ...(eventos.length ? [["empleabilidad", "Empleabilidad"]] : [])];
+  const categorias = [...presentes.map((p) => [p, PROGRAMAS[p]]), ...eventos.map((e) => [e.tipo, e.titulo])];
   const FLECHA = '<svg width="18" height="18" aria-hidden="true"><use href="img/icons.svg#i-arrow-left"/></svg>';
   const datosDe = (c) => {
-    const programa = PROGRAMAS[c.programa]; // los eventos de empleabilidad no tienen programa
+    const evento = EVENTOS[c.tipo];
+    const programa = evento ? "" : PROGRAMAS[c.programa];
     const fecha = mesYAnio(c.fecha);
     return {
       programa,
-      categoria: programa ? c.programa : "empleabilidad",
-      id: `${programa ? "cohorte" : "evento"}-${c.id.normalize("NFD").replace(/[^\w-]+/g, "")}`,
+      grupo: programa || evento.titulo,
+      categoria: evento ? c.tipo : c.programa,
+      id: `${evento ? evento.ancla : "cohorte"}-${c.id.normalize("NFD").replace(/[^\w-]+/g, "")}`,
       fecha: fecha && `<time datetime="${esc(c.fecha).slice(0, 7)}">${fecha}</time>`,
       total: plural(c.secciones.reduce((n, s) => n + s.fotos.length, 0), "foto", "fotos"),
     };
@@ -216,7 +224,7 @@ function bloquesCohortes() {
           </section>`;
   };
   const album = (c) => {
-    const { programa, categoria, id, fecha, total } = datosDe(c);
+    const { grupo, categoria, id, fecha, total } = datosDe(c);
     const graduados = Number(c.graduados) > 0 ? `<span>${plural(Number(c.graduados), "graduado", "graduados")}</span>` : "";
     const ids = c.secciones.map((_, i) => `${id}-s${i + 1}`);
     return `
@@ -224,7 +232,7 @@ function bloquesCohortes() {
         <header class="page-hero album-hero">
           <div class="wrap page-hero-copy">
             <a class="album-volver" href="#galeria">${FLECHA} Toda la galería</a>
-            <p class="cohorte-programa">${programa ?? "Empleabilidad"}</p>
+            <p class="cohorte-programa">${grupo}</p>
             <h2 id="${id}-t">${esc(c.nombre)}</h2>
             <p class="cohorte-datos">${[fecha, graduados, `<span>${total}</span>`].filter(Boolean).join("")}</p>${limpio(c.descripcion) ? `
             <p class="page-hero-lead">${esc(c.descripcion)}</p>` : ""}
@@ -244,20 +252,19 @@ function bloquesCohortes() {
     "cohortes-enlace-menu": hay ? '<li><a class="nav-link" href="galeria.html">Galería</a></li>' : "",
     "cohortes-enlace-pie": hay ? '<li><a href="galeria.html">Galería</a></li>' : "",
     "cohortes-filtros": categorias.length > 1 ? [filtro("", "Todo", true), ...categorias.map(([id, texto]) => filtro(id, texto, false))].join("") : "",
-    "empleabilidad": eventos.length ? `
-    <section class="section cohortes-page" id="empleabilidad" aria-labelledby="empleabilidad-heading">
+    "eventos": eventos.map((e, i) => `
+    <section class="section${i % 2 ? " section--paper-2" : ""} cohortes-page" id="${e.tipo}" aria-labelledby="${e.tipo}-heading">
       <div class="wrap">
         <div class="section-head" data-reveal>
-          <span class="eyebrow">Después del bootcamp</span>
-          <h2 id="empleabilidad-heading">Empleabilidad</h2>
-          <p>Talleres, ferias y encuentros con empresas.</p>
+          <span class="eyebrow">${e.antetitulo}</span>
+          <h2 id="${e.tipo}-heading">${e.titulo}</h2>
+          <p>${e.texto}</p>
         </div>
-        <div class="cohortes" data-cohortes>${eventos.map(tarjeta).join("")}
+        <div class="cohortes" data-cohortes>${e.albumes.map(tarjeta).join("")}
         </div>
       </div>
-    </section>
-    ` : "",
-    "albumes": [...cohortes, ...eventos].map(album).join("") + "\n      ",
+    </section>`).join("") + "\n    ",
+    "albumes": [...cohortes, ...eventos.flatMap((e) => e.albumes)].map(album).join("") + "\n      ",
     "cohortes": cohortes.length ? cohortes.map(tarjeta).join("") + "\n        " : '<p class="cohortes-vacio">Estamos reuniendo las fotos de nuestras cohortes. Vuelve pronto.</p>',
   };
 }
@@ -268,7 +275,7 @@ const bloques = { ...bloquesFaq(), ...bloquesTestimonios(), ...bloquesPromo(), .
 const PAGINAS = {
   "index.html": ["promo-1", "promo-2", "testimonios", "testimonios-puntos", "testimonios-estado", "galeria-inicio", "cohortes-enlace-menu", "cohortes-enlace-inicio", "faq-inicio", "cohortes-enlace-pie"],
   "preguntas.html": ["faq-chips", "faq-temas", "faq-indice"],
-  "galeria.html": ["cohortes-robots", "cohortes-filtros", "cohortes", "empleabilidad", "albumes"],
+  "galeria.html": ["cohortes-robots", "cohortes-filtros", "cohortes", "eventos", "albumes"],
   "sitemap.xml": ["cohortes-sitemap"],
 };
 let cambiadas = 0;

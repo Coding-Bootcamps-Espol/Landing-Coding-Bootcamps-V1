@@ -923,7 +923,7 @@ a.contact-card:hover, a.contact-card:focus-visible { transform: translateY(-4px)
 .cohorte--fs .cohorte-programa { color: var(--fs-from); }
 .cohorte--ds .cohorte-programa { color: var(--ds-to); }
 .cohorte--bda .cohorte-programa { color: var(--bda-from); }
-.cohorte--empleabilidad .cohorte-programa { color: var(--accent); }
+:is(.cohorte--empleabilidad, .cohorte--general) .cohorte-programa { color: var(--accent); }
 .cohorte-datos { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; color: var(--text-muted); }
 
 /* Álbum de una cohorte. El ancla de la URL decide qué se ve: la portada o un álbum.

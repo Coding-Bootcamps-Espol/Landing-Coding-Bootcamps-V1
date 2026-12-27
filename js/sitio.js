@@ -293,7 +293,7 @@
             }
         });
     }
-    /* ── Galería (cohortes y empleabilidad): filtro y foto ampliada ──
+    /* ── Galería (cohortes y eventos): filtro y foto ampliada ──
        Sin JS se ven todos los álbumes y cada foto se abre como enlace. */
     function initCohortes() {
         const listas = Array.from(document.querySelectorAll("[data-cohortes]"));

@@ -25,6 +25,14 @@ media:
     rename: random
     maxsize: 12MB
 
+  - name: general
+    label: Fotos de eventos generales
+    input: img/general
+    output: /img/general
+    extensions: [jpg, jpeg, png, webp]
+    rename: random
+    maxsize: 12MB
+
 content:
   - name: cohortes
     label: Galería de cohortes
@@ -160,6 +168,70 @@ content:
             required: true
             options:
               media: empleabilidad
+              multiple: { max: 20 }
+      - name: autorizacion
+        label: Las personas de las fotos autorizaron publicarlas
+        description: Sin esto marcado, el evento no aparece en la web. No subas fotos sin permiso, porque el repositorio es público y conserva el historial.
+        type: boolean
+        default: false
+
+  - name: general
+    label: General (eventos de todas las cohortes)
+    type: collection
+    path: contenido/general
+    format: json
+    filename: "{fields.fecha}-{fields.nombre}.json"
+    create:
+      label: Agregar evento
+    exclude: [.gitkeep]
+    view:
+      primary: nombre
+      fields: [nombre, fecha, autorizacion]
+      sort: [fecha, nombre]
+      search: [nombre]
+      default:
+        sort: fecha
+        order: desc
+    fields:
+      - name: nombre
+        label: Nombre del evento
+        description: "Por ejemplo: Navidad 2026"
+        type: string
+        required: true
+        options: { maxlength: 60 }
+      - name: fecha
+        label: Fecha del evento
+        description: En la web solo se muestran el mes y el año.
+        type: date
+        required: true
+        default: ""
+      - name: descripcion
+        label: Frase corta (opcional)
+        type: text
+        options: { maxlength: 220 }
+      - name: secciones
+        label: Subsecciones
+        description: "Divide las fotos por momentos. Por ejemplo: Intercambio de regalos, Juegos. La primera foto de la primera subsección es la portada."
+        type: object
+        required: true
+        list:
+          min: 1
+          max: 12
+          collapsible:
+            summary: "{titulo}"
+        fields:
+          - name: titulo
+            label: Título
+            type: string
+            required: true
+            options: { maxlength: 40 }
+          - name: fotos
+            label: Fotos
+            description: La primera se ve más grande. Sube las fotos tal como están, el sistema las hace livianas.
+            type: image
+            required: true
+            options:
+              media: general
               multiple: { max: 20 }
       - name: autorizacion
         label: Las personas de las fotos autorizaron publicarlas
