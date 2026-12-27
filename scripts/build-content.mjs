@@ -121,12 +121,31 @@ function bloquesTestimonios() {
   const iniciales = (nombre) => limpio(nombre).split(/\s+/).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
   // Sin foto, la persona sale con sus iniciales.
   const retrato = (t) => (limpio(t.foto) && foto(t.foto, `Testimonio de ${t.nombre}`)?.img("", "4rem")) || esc(iniciales(t.nombre));
+  const autor = (t) => `<div class="testimonial-author"><span class="avatar" aria-hidden="true">${retrato(t)}</span><cite><strong>${esc(t.nombre)}</strong><span>${esc(t.cargo)}</span></cite></div>`;
+  // En las páginas de programa salen los tres o ninguno, y con la misma cantidad cada uno
+  // (máximo 3), para que ningún programa parezca más flojo que otro.
+  const porPrograma = Object.keys(PROGRAMAS).map((p) => [p, lista.filter((t) => t.programa === p)]);
+  const cuantos = Math.min(3, ...porPrograma.map(([, suyos]) => suyos.length));
+  const faltan = porPrograma.filter(([, suyos]) => !suyos.length).map(([p]) => PROGRAMAS[p]);
+  if (faltan.length) console.log(`testimonios por programa: ocultos, falta al menos uno de ${faltan.join(", ")}`);
+  const voces = ([p, suyos]) => [`testimonios-${p}`, cuantos ? `
+        <section class="prog-block prog-voces" aria-labelledby="${p}-testimonios">
+          <div class="section-head" data-reveal>
+            <span class="eyebrow">Testimonios</span>
+            <h3 id="${p}-testimonios">Lo que dicen de ${PROGRAMAS[p]}</h3>
+          </div>
+          <div class="voces">${suyos.slice(0, cuantos).map((t, i) => `
+            <article class="voz" data-reveal style="--i:${i}"><blockquote><p>${esc(t.texto)}</p></blockquote>${autor(t)}</article>`).join("")}
+          </div>
+        </section>
+        ` : ""];
   return {
+    ...Object.fromEntries(porPrograma.map(voces)),
     "testimonios-foto": grande?.img(descripcion, "(min-width: 960px) 30vw, 100vw") ?? "",
     testimonios: lista.map((t, i) => `
                 <article class="testimonial-slide" aria-label="Testimonio ${i + 1} de ${lista.length}"${i ? ' aria-hidden="true"' : ""}>
                   <blockquote><p>${esc(t.texto)}</p></blockquote>
-                  <div class="testimonial-author"><span class="avatar" aria-hidden="true">${retrato(t)}</span><cite><strong>${esc(t.nombre)}</strong><span>${esc(t.cargo)}</span></cite></div>
+                  ${autor(t)}
                 </article>`).join("") + "\n                ",
     "testimonios-puntos": lista.map((_, i) => `
                 <li role="presentation"><button class="carousel-dot" type="button" role="tab" aria-selected="${i === 0}"${i ? "" : ' aria-current="true"'} aria-label="Testimonio ${i + 1}" data-index="${i}"></button></li>`).join("") + "\n                ",
@@ -301,6 +320,7 @@ function bloquesCohortes() {
 const bloques = { ...bloquesFaq(), ...bloquesTestimonios(), ...bloquesPromo(), ...bloquesGaleria(), ...bloquesCohortes() };
 const PAGINAS = {
   "index.html": ["promo-1", "promo-2", "testimonios", "testimonios-puntos", "testimonios-estado", "testimonios-foto", "galeria-inicio", "cohortes-enlace-menu", "cohortes-enlace-inicio", "faq-inicio", "cohortes-enlace-pie"],
+  "programas.html": ["testimonios-fs", "testimonios-ds", "testimonios-bda"],
   "preguntas.html": ["faq-chips", "faq-temas", "faq-indice"],
   "galeria.html": ["cohortes-robots", "cohortes-filtros", "cohortes", "eventos", "albumes"],
   "sitemap.xml": ["cohortes-sitemap"],

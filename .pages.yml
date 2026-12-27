@@ -372,6 +372,15 @@ content:
             type: string
             required: true
             options: { maxlength: 80 }
+          - name: programa
+            label: Programa que cursó (opcional)
+            description: "Déjalo vacío si es una empresa. Los testimonios salen en las páginas de los programas solo cuando los tres tienen al menos uno, y en la misma cantidad (los primeros de la lista, máximo 3). En el inicio salen siempre todos."
+            type: select
+            options:
+              values:
+                - { value: fs, label: Full Stack Development }
+                - { value: ds, label: Data Science }
+                - { value: bda, label: Business Data Analytics }
           - name: foto
             label: Foto de la persona (opcional)
             description: Con su permiso y con la cara centrada, porque se recorta en círculo. Sin foto salen sus iniciales.
