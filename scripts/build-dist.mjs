@@ -12,6 +12,7 @@ const files = [
   "programas.html",
   "nosotros.html",
   "contacto.html",
+  "galeria.html",
   "preguntas.html",
   "solicita-informacion.html",
   "gracias.html",

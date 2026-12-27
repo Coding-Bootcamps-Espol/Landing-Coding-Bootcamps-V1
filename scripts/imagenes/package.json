@@ -1,0 +1,9 @@
+{
+  "name": "optimizador-imagenes",
+  "private": true,
+  "type": "module",
+  "description": "Dependencia aparte (sharp) para no mezclar sus binarios con el node_modules commiteado en la raíz.",
+  "dependencies": {
+    "sharp": "^0.34.0"
+  }
+}

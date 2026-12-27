@@ -5,6 +5,9 @@
   "main": "index.js",
   "scripts": {
     "build": "tsc",
+    "imagenes": "npm install --prefix scripts/imagenes --no-audit --no-fund && node scripts/imagenes/optimizar.mjs",
+    "build:content": "node scripts/build-content.mjs",
+    "contenido": "npm run imagenes && npm run build:content && npm run sync:layout",
     "build:dist": "tsc && node scripts/build-dist.mjs",
     "test": "echo \"Error: no test specified\" && exit 1",
     "sync:layout": "node scripts/sync-layout.mjs"

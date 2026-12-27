@@ -1,0 +1,14 @@
+{
+  "nombre": "Talleres ",
+  "fecha": "2026-12-27",
+  "descripcion": "Taller de Prueba",
+  "secciones": [
+    {
+      "titulo": "Taller",
+      "fotos": [
+        "/img/empleabilidad/23f56538751889bf85b44336-0efb4c-1200.webp"
+      ]
+    }
+  ],
+  "autorizacion": false
+}

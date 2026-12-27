@@ -104,7 +104,9 @@
   --white-a30: rgba(255, 255, 255, 0.3);
   --white-a40: rgba(255, 255, 255, 0.4);
   --ink-a25: rgba(3, 5, 65, 0.25);
+  --ink-a70: rgba(3, 5, 65, 0.7);
   --ink-a85: rgba(3, 5, 65, 0.85);
+  --ink-a95: rgba(3, 5, 65, 0.95);
 
   /* Tipografía */
   --font-display: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

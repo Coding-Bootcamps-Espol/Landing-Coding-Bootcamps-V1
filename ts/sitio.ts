@@ -275,6 +275,111 @@
     });
   }
 
+  /* ── Galería (cohortes y eventos): filtro y foto ampliada ──
+     Sin JS se ven todos los álbumes y cada foto se abre como enlace. */
+  function initCohortes(): void {
+    const listas = Array.from(document.querySelectorAll<HTMLElement>("[data-cohortes]"));
+    if (listas.length === 0) return;
+    const filtros = document.querySelector<HTMLElement>("[data-cohortes-filtros]");
+    const estado = document.querySelector<HTMLElement>("[data-cohortes-estado]");
+    const botones = Array.from(filtros?.querySelectorAll<HTMLButtonElement>("[data-filtro]") || []);
+    if (filtros) filtros.hidden = botones.length === 0;
+    botones.forEach(function (boton): void {
+      boton.addEventListener("click", function (): void {
+        let visibles = 0;
+        botones.forEach(function (b): void { b.setAttribute("aria-pressed", String(b === boton)); });
+        listas.forEach(function (lista): void {
+          let enLista = 0;
+          lista.querySelectorAll<HTMLElement>(".cohorte").forEach(function (c): void {
+            c.hidden = Boolean(boton.dataset.filtro) && c.dataset.programa !== boton.dataset.filtro;
+            if (!c.hidden) enLista++;
+          });
+          const seccion = lista.closest<HTMLElement>("section");
+          if (seccion) seccion.hidden = Boolean(boton.dataset.filtro) && enLista === 0;
+          visibles += enLista;
+        });
+        if (estado) estado.textContent = visibles + (visibles === 1 ? " resultado" : " resultados");
+      });
+    });
+
+    // "Ver las N fotos": cambia el mosaico por todas las fotos de la subsección.
+    document.querySelectorAll<HTMLElement>(".album-seccion").forEach(function (seccion): void {
+      const boton = seccion.querySelector<HTMLButtonElement>(".album-ver");
+      const fotos = seccion.querySelector<HTMLElement>(".album-fotos");
+      if (!boton || !fotos) return;
+      const texto = boton.textContent;
+      seccion.querySelectorAll<HTMLButtonElement>("[data-ver-todas]").forEach(function (b): void {
+        b.addEventListener("click", function (): void {
+          const abierta = fotos.classList.toggle("is-abierta");
+          boton.setAttribute("aria-expanded", String(abierta));
+          boton.textContent = abierta ? "Ver menos" : texto;
+          if (b !== boton) boton.focus({ preventScroll: true });
+        });
+      });
+    });
+
+    const visor = document.createElement("dialog");
+    if (typeof visor.showModal !== "function") return;
+    visor.className = "visor";
+    visor.setAttribute("aria-label", "Foto o video ampliado");
+    visor.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>' +
+      '<button class="carousel-btn visor-cerrar" type="button" aria-label="Cerrar" autofocus><span aria-hidden="true">×</span></button>' +
+      '<div class="visor-pasos"><button class="carousel-btn" type="button" data-paso="-1" aria-label="Anterior"><svg width="24" height="24" aria-hidden="true"><use href="img/icons.svg#i-arrow-left"/></svg></button>' +
+      '<button class="carousel-btn" type="button" data-paso="1" aria-label="Siguiente"><svg width="24" height="24" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></button></div>';
+    document.body.appendChild(visor);
+    const imagen = visor.querySelector("img")!;
+    const pie = visor.querySelector("figcaption")!;
+    const pasos = visor.querySelector<HTMLElement>(".visor-pasos")!;
+    let grupo: HTMLAnchorElement[] = [];
+    let actual = 0;
+
+    function quitarVideo(): void { visor.querySelector("iframe")?.remove(); }
+
+    function mostrar(i: number): void {
+      actual = (i + grupo.length) % grupo.length;
+      const enlace = grupo[actual];
+      const video = enlace.dataset.video;
+      const texto = enlace.dataset.titulo || enlace.querySelector("img")?.alt || "";
+      quitarVideo();
+      imagen.hidden = Boolean(video);
+      if (video) {
+        // El reproductor se crea al abrirlo: antes de eso no se carga nada de YouTube.
+        const marco = document.createElement("iframe");
+        marco.className = "visor-video" + ("vertical" in enlace.dataset ? " visor-video--vertical" : "");
+        marco.title = texto;
+        marco.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+        marco.allowFullscreen = true;
+        marco.referrerPolicy = "strict-origin-when-cross-origin";
+        marco.src = "https://www.youtube-nocookie.com/embed/" + video + "?autoplay=1&rel=0&playsinline=1";
+        pie.before(marco);
+      } else {
+        imagen.src = enlace.href;
+        imagen.alt = texto;
+      }
+      pie.textContent = texto;
+      pasos.hidden = grupo.length < 2;
+    }
+
+    document.addEventListener("click", function (e: MouseEvent): void {
+      const enlace = (e.target as Element).closest<HTMLAnchorElement>("a[data-foto]");
+      if (!enlace || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      grupo = Array.from(enlace.closest(".album-seccion")!.querySelectorAll<HTMLAnchorElement>("a[data-foto]"));
+      mostrar(grupo.indexOf(enlace));
+      visor.showModal();
+    });
+    visor.addEventListener("click", function (e: MouseEvent): void {
+      const paso = (e.target as Element).closest<HTMLElement>("[data-paso]");
+      if (paso) mostrar(actual + Number(paso.dataset.paso));
+      else if (e.target === visor || (e.target as Element).closest(".visor-cerrar")) visor.close();
+    });
+    visor.addEventListener("close", quitarVideo);
+    visor.addEventListener("keydown", function (e: KeyboardEvent): void {
+      if (e.key === "ArrowLeft") mostrar(actual - 1);
+      if (e.key === "ArrowRight") mostrar(actual + 1);
+    });
+  }
+
   function initScrollspy(): void {
     document.querySelectorAll<HTMLElement>("[data-scrollspy]").forEach(function (nav): void {
       const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
@@ -769,6 +874,7 @@
   initCarousel();
   initMarqueeControls();
   initFaqSearch();
+  initCohortes();
   initScrollspy();
   initTabs();
   initRoster();

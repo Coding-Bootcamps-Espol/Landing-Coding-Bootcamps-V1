@@ -1,5 +1,7 @@
 # Cada push a develop actualiza https://landing-staging.codingbootcampslatam.com
 # Antes de actualizar, revisa que los .js compilados estén al día con los .ts.
+# Si el cambio viene del panel (Pages CMS), también optimiza las fotos nuevas, pasa
+# contenido/ al HTML y guarda el resultado en develop con un commit automático.
 
 name: Deploy staging
 
@@ -16,8 +18,10 @@ concurrency:
 
 jobs:
   revisar:
-    name: Revisar compilación de TypeScript
+    name: Revisar código y generar contenido
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # para guardar en develop el HTML y las fotos generadas
     steps:
       - uses: actions/checkout@v7
 
@@ -31,17 +35,6 @@ jobs:
       - name: Compilar ts/ → js/
         run: npm run build
 
-      - name: Sincronizar layout compartido
-        run: npm run sync:layout
-
-      - name: Comprobar que el layout está sincronizado
-        run: |
-          if ! git diff --quiet -- '*.html'; then
-            echo "::error::El encabezado/pie de alguna página no coincide con index.html. Ejecuta 'npm run sync:layout' y haz commit."
-            git diff --stat -- '*.html'
-            exit 1
-          fi
-
       - name: Comprobar que js/ está actualizado
         run: |
           if ! git diff --quiet -- js/; then
@@ -49,6 +42,39 @@ jobs:
             git diff --stat -- js/
             exit 1
           fi
+
+      - name: Optimizar fotos y generar el contenido
+        run: npm run contenido
+
+      # En un PR no se escribe nada: el HTML ya debe venir generado.
+      - name: Comprobar que las páginas están al día (PR)
+        if: github.event_name == 'pull_request'
+        run: |
+          git add -A -- '*.html' sitemap.xml contenido img
+          if ! git diff --cached --quiet; then
+            echo "::error::Las páginas no coinciden con contenido/ o con el layout. Ejecuta 'npm run contenido' y haz commit."
+            git diff --cached --stat
+            exit 1
+          fi
+
+      # Los commits hechos con GITHUB_TOKEN no vuelven a disparar este workflow.
+      - name: Guardar páginas y fotos generadas
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+        run: |
+          git add -A -- '*.html' sitemap.xml contenido img
+          if git diff --cached --quiet; then
+            echo "Nada que guardar."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Publica contenido del panel"
+          for intento in 1 2 3; do
+            git push -q origin HEAD:develop && exit 0
+            git pull -q --rebase --autostash origin develop || break
+          done
+          echo "::error::Alguien guardó otro cambio al mismo tiempo. La siguiente ejecución lo publicará."
+          exit 1
 
   desplegar:
     name: Actualizar servidor de desarrollo

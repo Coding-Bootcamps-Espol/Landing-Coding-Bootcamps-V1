@@ -23,3 +23,6 @@ dist/
 
 # PDFs de trabajo (los brochures públicos sí van en git, en brochures/)
 docs/*.pdf
+
+# sharp y sus binarios (transformador de imágenes del CMS)
+scripts/imagenes/node_modules/
