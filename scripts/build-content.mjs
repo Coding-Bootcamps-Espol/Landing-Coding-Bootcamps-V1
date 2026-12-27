@@ -114,13 +114,19 @@ function bloquesFaq() {
 }
 
 function bloquesTestimonios() {
-  const lista = leer("testimonios.json").filter((t) => limpio(t.nombre) && limpio(t.texto));
+  const { foto: principal, descripcion, testimonios = [] } = leer("testimonios.json");
+  const lista = testimonios.filter((t) => limpio(t.nombre) && limpio(t.texto));
+  // Si la foto grande falta, se usa la original para no dejar el hueco.
+  const grande = foto(principal, "Testimonios") ?? foto("img/galeria/bootcampers-1200.webp", "Testimonios");
   const iniciales = (nombre) => limpio(nombre).split(/\s+/).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
+  // Sin foto, la persona sale con sus iniciales.
+  const retrato = (t) => (limpio(t.foto) && foto(t.foto, `Testimonio de ${t.nombre}`)?.img("", "4rem")) || esc(iniciales(t.nombre));
   return {
+    "testimonios-foto": grande?.img(descripcion, "(min-width: 960px) 30vw, 100vw") ?? "",
     testimonios: lista.map((t, i) => `
                 <article class="testimonial-slide" aria-label="Testimonio ${i + 1} de ${lista.length}"${i ? ' aria-hidden="true"' : ""}>
                   <blockquote><p>${esc(t.texto)}</p></blockquote>
-                  <div class="testimonial-author"><span class="avatar" aria-hidden="true">${esc(iniciales(t.nombre))}</span><cite><strong>${esc(t.nombre)}</strong><span>${esc(t.cargo)}</span></cite></div>
+                  <div class="testimonial-author"><span class="avatar" aria-hidden="true">${retrato(t)}</span><cite><strong>${esc(t.nombre)}</strong><span>${esc(t.cargo)}</span></cite></div>
                 </article>`).join("") + "\n                ",
     "testimonios-puntos": lista.map((_, i) => `
                 <li role="presentation"><button class="carousel-dot" type="button" role="tab" aria-selected="${i === 0}"${i ? "" : ' aria-current="true"'} aria-label="Testimonio ${i + 1}" data-index="${i}"></button></li>`).join("") + "\n                ",
@@ -294,7 +300,7 @@ function bloquesCohortes() {
 
 const bloques = { ...bloquesFaq(), ...bloquesTestimonios(), ...bloquesPromo(), ...bloquesGaleria(), ...bloquesCohortes() };
 const PAGINAS = {
-  "index.html": ["promo-1", "promo-2", "testimonios", "testimonios-puntos", "testimonios-estado", "galeria-inicio", "cohortes-enlace-menu", "cohortes-enlace-inicio", "faq-inicio", "cohortes-enlace-pie"],
+  "index.html": ["promo-1", "promo-2", "testimonios", "testimonios-puntos", "testimonios-estado", "testimonios-foto", "galeria-inicio", "cohortes-enlace-menu", "cohortes-enlace-inicio", "faq-inicio", "cohortes-enlace-pie"],
   "preguntas.html": ["faq-chips", "faq-temas", "faq-indice"],
   "galeria.html": ["cohortes-robots", "cohortes-filtros", "cohortes", "eventos", "albumes"],
   "sitemap.xml": ["cohortes-sitemap"],

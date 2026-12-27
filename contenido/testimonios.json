@@ -1,17 +1,21 @@
-[
-  {
-    "nombre": "Kelly Mendoza",
-    "cargo": "Ingeniera Oceanográfica",
-    "texto": "Fue una experiencia gratificante, encontramos a profesionales que saben hacia dónde va la industria y fueron verdaderos guías."
-  },
-  {
-    "nombre": "Sebastián Granizo",
-    "cargo": "Líder Regional de FARMAENLACE",
-    "texto": "Quedé impresionado por la diversidad de estudiantes y su habilidad en diseño web. Son programas que nos permiten encontrar nuevos talentos para nuestra organización."
-  },
-  {
-    "nombre": "Keneth Veloz",
-    "cargo": "Ingeniero en Telecomunicaciones",
-    "texto": "Que se sigan promoviendo este tipo de bootcamps, que ayudan a desarrollar a las personas de manera profesional y a generar conexiones con la industria."
-  }
-]
+{
+  "foto": "/img/galeria/bootcampers-1200.webp",
+  "descripcion": "Dos bootcampers sonriendo en el aula",
+  "testimonios": [
+    {
+      "nombre": "Kelly Mendoza",
+      "cargo": "Ingeniera Oceanográfica",
+      "texto": "Fue una experiencia gratificante, encontramos a profesionales que saben hacia dónde va la industria y fueron verdaderos guías."
+    },
+    {
+      "nombre": "Sebastián Granizo",
+      "cargo": "Líder Regional de FARMAENLACE",
+      "texto": "Quedé impresionado por la diversidad de estudiantes y su habilidad en diseño web. Son programas que nos permiten encontrar nuevos talentos para nuestra organización."
+    },
+    {
+      "nombre": "Keneth Veloz",
+      "cargo": "Ingeniero en Telecomunicaciones",
+      "texto": "Que se sigan promoviendo este tipo de bootcamps, que ayudan a desarrollar a las personas de manera profesional y a generar conexiones con la industria."
+    }
+  ]
+}

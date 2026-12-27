@@ -338,29 +338,51 @@ content:
     type: file
     path: contenido/testimonios.json
     format: json
-    list:
-      min: 1
-      collapsible:
-        collapsed: true
-        summary: "{nombre}"
     operations: { create: false, delete: false }
     fields:
-      - name: nombre
-        label: Nombre y apellido
+      - name: foto
+        label: Foto grande de la sección
+        description: Se ve al lado de los testimonios, en vertical. Sube la foto tal como está, el sistema la hace liviana.
+        type: image
+        required: true
+        options: { media: galeria }
+      - name: descripcion
+        label: Qué se ve en la foto grande
+        description: Lo escuchan las personas ciegas que usan lector de pantalla.
         type: string
         required: true
-        options: { maxlength: 60 }
-      - name: cargo
-        label: Cargo o profesión
-        type: string
+        options: { maxlength: 160 }
+      - name: testimonios
+        label: Testimonios
+        type: object
         required: true
-        options: { maxlength: 80 }
-      - name: texto
-        label: Testimonio
-        description: Sin comillas, la web ya las pone.
-        type: text
-        required: true
-        options: { maxlength: 280 }
+        list:
+          min: 1
+          collapsible:
+            collapsed: true
+            summary: "{nombre}"
+        fields:
+          - name: nombre
+            label: Nombre y apellido
+            type: string
+            required: true
+            options: { maxlength: 60 }
+          - name: cargo
+            label: Cargo o profesión
+            type: string
+            required: true
+            options: { maxlength: 80 }
+          - name: foto
+            label: Foto de la persona (opcional)
+            description: Con su permiso y con la cara centrada, porque se recorta en círculo. Sin foto salen sus iniciales.
+            type: image
+            options: { media: galeria }
+          - name: texto
+            label: Testimonio
+            description: Sin comillas, la web ya las pone.
+            type: text
+            required: true
+            options: { maxlength: 280 }
 
   - name: galeria_inicio
     label: Galería del inicio
