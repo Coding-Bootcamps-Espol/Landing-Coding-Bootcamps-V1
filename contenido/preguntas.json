@@ -1,0 +1,86 @@
+[
+  {
+    "pregunta": "¿Qué programa me conviene?",
+    "tema": "programas",
+    "respuesta": "Si quieres crear aplicaciones y sitios web, elige **Full Stack Development**. Si te interesa analizar datos, construir modelos de machine learning y trabajar con Big Data, **Data Science**. Si buscas usar los datos para tomar decisiones de negocio (BI, visualización, marketing analytics), **Business Data Analytics**. Un asesor puede ayudarte a decidir según tu perfil.",
+    "inicio": false
+  },
+  {
+    "pregunta": "¿Necesito saber programar?",
+    "tema": "programas",
+    "respuesta": "Cada programa empieza con un propedéutico para nivelarte. En Full Stack Development es de JavaScript. En Data Science y Business Data Analytics es el módulo M0, que enseña Python desde cero y es de aprobación obligatoria; además hay material online de apoyo.",
+    "inicio": true
+  },
+  {
+    "pregunta": "¿Necesito experiencia en el área?",
+    "tema": "programas",
+    "respuesta": "No. Para cursar los programas no se requiere experiencia previa en el campo; están pensados tanto para entrar al mundo tech por primera vez como para actualizar tus competencias.",
+    "inicio": false
+  },
+  {
+    "pregunta": "¿Qué herramientas voy a usar?",
+    "tema": "programas",
+    "respuesta": "Depende del programa: HTML, CSS, JavaScript, React, Node, FastAPI, .NET, MongoDB, SQL Server y Docker en Full Stack; Python, pandas, Apache Spark, PyTorch y Power BI en Data Science; Python, SQL Server, Excel, Power BI y QGIS en Business Data Analytics. Todos incluyen herramientas de IA generativa. Revisa el detalle en [programas](programas.html).",
+    "inicio": false
+  },
+  {
+    "pregunta": "¿Las clases son presenciales o virtuales?",
+    "tema": "clases",
+    "respuesta": "Ambas. Entre semana hay clases virtuales y sesiones de revisión en la noche (desde las 19h00), y los sábados de 09h00 a 12h00 hay clase presencial. Revisa el horario de cada programa en [programas](programas.html).",
+    "inicio": false
+  },
+  {
+    "pregunta": "¿Cuánto duran los programas?",
+    "tema": "clases",
+    "respuesta": "Full Stack Development dura 32 semanas (10 horas por semana) y Data Science, 26 semanas (12 horas por semana). En Business Data Analytics cada curso tiene entre 24 y 30 horas.",
+    "inicio": true
+  },
+  {
+    "pregunta": "¿Cómo es la metodología?",
+    "tema": "clases",
+    "respuesta": "Aprendizaje basado en proyectos: cada sesión tiene prácticas de laboratorio, y trabajas en equipo en proyectos con necesidades reales del mercado. Además hay horas de consulta semanales con instructores y ayudantes.",
+    "inicio": false
+  },
+  {
+    "pregunta": "¿Quiénes son los instructores?",
+    "tema": "clases",
+    "respuesta": "Profesionales de la academia y la industria, con experiencia en empresas como Jelou, Banco Guayaquil, AB InBev y Capital One, y docentes de ESPOL.",
+    "inicio": false
+  },
+  {
+    "pregunta": "¿Qué proyectos voy a desarrollar?",
+    "tema": "clases",
+    "respuesta": "Proyectos con necesidades reales del mercado laboral, en equipo, que integran lo aprendido en los módulos. Los publicas en un portafolio en GitHub y los presentas en eventos con la industria local.",
+    "inicio": false
+  },
+  {
+    "pregunta": "¿Cómo es el proceso de admisión?",
+    "tema": "admision",
+    "respuesta": "Completas el formulario de inscripción, tienes una entrevista con un asesor y formalizas tu matrícula. Luego empiezas con el propedéutico de tu programa para nivelarte.",
+    "inicio": true
+  },
+  {
+    "pregunta": "¿Qué es el módulo M0?",
+    "tema": "admision",
+    "respuesta": "Es el propedéutico de Data Science y Business Data Analytics: Python and Computational Thinking. Enseña Python desde cero y pensamiento computacional, y es de aprobación obligatoria para continuar con el programa. En Full Stack Development el propedéutico es de JavaScript.",
+    "inicio": false
+  },
+  {
+    "pregunta": "¿Cómo empiezo?",
+    "tema": "admision",
+    "respuesta": "Completa el formulario de [inscripción](solicita-informacion.html) o escríbenos por WhatsApp. Un asesor te contactará en menos de 24 horas.",
+    "inicio": false
+  },
+  {
+    "pregunta": "¿Qué certificación recibo?",
+    "tema": "certificacion",
+    "respuesta": "Todos los programas te otorgan la Macro Credencial ESPOL, que certifica tu formación. Además, en Full Stack Development el contenido cubre lo necesario para certificaciones internacionales como Google UX Design, AWS Certified Cloud Practitioner y GitHub Actions.",
+    "inicio": false
+  },
+  {
+    "pregunta": "¿Me ayudan a conseguir empleo?",
+    "tema": "certificacion",
+    "respuesta": "Sí. Tenemos una feria de empleabilidad donde te entrevistas con muchas empresas reconocidas a nivel nacional. Además, los programas incluyen simulación de entrevistas con profesionales, asesoría para una entrevista laboral exitosa, un portafolio en GitHub y conexión con la industria local en eventos de presentación de proyectos.",
+    "inicio": false
+  }
+]

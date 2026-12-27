@@ -1,0 +1,245 @@
+# Panel de contenido (Pages CMS, https://app.pagescms.org).
+# Define qué secciones de la web se pueden editar sin tocar código.
+# Lo que se guarda aquí lo convierte en HTML scripts/build-content.mjs.
+media:
+  - name: galeria
+    label: Fotos del inicio
+    input: img/galeria
+    output: /img/galeria
+    extensions: [jpg, jpeg, png, webp]
+    rename: random
+    maxsize: 12MB
+  - name: cohortes
+    label: Fotos de cohortes
+    input: img/cohortes
+    output: /img/cohortes
+    extensions: [jpg, jpeg, png, webp]
+    rename: random
+    maxsize: 12MB
+
+content:
+  - name: cohortes
+    label: Galería de cohortes
+    type: collection
+    path: contenido/cohortes
+    format: json
+    filename: "{fields.programa}-{fields.nombre}.json"
+    create:
+      label: Agregar cohorte
+    exclude: [.gitkeep]
+    view:
+      primary: nombre
+      fields: [nombre, programa, fecha, autorizacion]
+      sort: [fecha, nombre]
+      search: [nombre]
+      default:
+        sort: fecha
+        order: desc
+    fields:
+      - name: nombre
+        label: Nombre de la cohorte
+        description: "Por ejemplo: Cohorte 5"
+        type: string
+        required: true
+        options: { maxlength: 60 }
+      - name: programa
+        label: Programa
+        type: select
+        required: true
+        options:
+          values:
+            - { value: fs, label: Full Stack Development }
+            - { value: ds, label: Data Science }
+            - { value: bda, label: Business Data Analytics }
+      - name: fecha
+        label: Fecha de graduación
+        description: En la web solo se muestran el mes y el año. Las cohortes se ordenan de la más reciente a la más antigua.
+        type: date
+        required: true
+        default: ""
+      - name: graduados
+        label: Número de graduados (opcional)
+        type: number
+        options: { min: 1 }
+      - name: descripcion
+        label: Frase corta (opcional)
+        type: text
+        options: { maxlength: 220 }
+      - name: fotos
+        label: Fotos
+        description: La primera se ve más grande; usa la foto grupal. Sube la foto tal como está, el sistema la hace liviana.
+        type: image
+        required: true
+        options:
+          media: cohortes
+          multiple: { max: 12 }
+      - name: autorizacion
+        label: Las personas de las fotos autorizaron publicarlas
+        description: Sin esto marcado, la cohorte no aparece en la web. No subas fotos sin permiso, porque el repositorio es público y conserva el historial.
+        type: boolean
+        default: false
+
+  - name: preguntas
+    label: Preguntas frecuentes
+    type: file
+    path: contenido/preguntas.json
+    format: json
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{pregunta}"
+    operations: { create: false, delete: false }
+    fields:
+      - name: pregunta
+        label: Pregunta
+        type: string
+        required: true
+        options: { maxlength: 140 }
+      - name: tema
+        label: Tema
+        type: select
+        required: true
+        options:
+          values:
+            - { value: programas, label: Programas y requisitos }
+            - { value: clases, label: Clases y metodología }
+            - { value: admision, label: Admisión }
+            - { value: certificacion, label: Certificación y empleo }
+      - name: respuesta
+        label: Respuesta
+        type: rich-text
+        required: true
+        options: { media: false, switcher: false }
+      - name: inicio
+        label: Mostrar también en la página de inicio
+        description: Se recomiendan 3 o 4 en total.
+        type: boolean
+        default: false
+
+  - name: testimonios
+    label: Testimonios
+    type: file
+    path: contenido/testimonios.json
+    format: json
+    list:
+      min: 1
+      collapsible:
+        collapsed: true
+        summary: "{nombre}"
+    operations: { create: false, delete: false }
+    fields:
+      - name: nombre
+        label: Nombre y apellido
+        type: string
+        required: true
+        options: { maxlength: 60 }
+      - name: cargo
+        label: Cargo o profesión
+        type: string
+        required: true
+        options: { maxlength: 80 }
+      - name: texto
+        label: Testimonio
+        description: Sin comillas, la web ya las pone.
+        type: text
+        required: true
+        options: { maxlength: 280 }
+
+  - name: galeria_inicio
+    label: Galería del inicio
+    type: file
+    path: contenido/galeria-inicio.json
+    format: json
+    list:
+      min: 1
+      max: 12
+      collapsible:
+        collapsed: true
+        summary: "{titulo}"
+    operations: { create: false, delete: false }
+    fields:
+      - name: titulo
+        label: Título
+        type: string
+        required: true
+        options: { maxlength: 60 }
+      - name: foto
+        label: Foto
+        description: Sube la foto tal como está, el sistema la hace liviana.
+        type: image
+        required: true
+        options: { media: galeria }
+      - name: descripcion
+        label: Qué se ve en la foto
+        description: Lo escuchan las personas ciegas que usan lector de pantalla.
+        type: string
+        required: true
+        options: { maxlength: 160 }
+      - name: tamano
+        label: Tamaño en la cuadrícula
+        type: select
+        required: true
+        default: normal
+        options:
+          values:
+            - { value: normal, label: Normal }
+            - { value: ancha, label: Ancha (ocupa dos columnas) }
+            - { value: alta, label: Alta (ocupa dos filas) }
+
+  - name: promo
+    label: Barra promocional
+    type: file
+    path: contenido/promo.json
+    format: json
+    operations: { create: false, delete: false }
+    fields:
+      - name: mensajes
+        label: Mensajes
+        description: Se ven fuera de la temporada navideña (1 de diciembre al 6 de enero), que tiene sus propios mensajes.
+        type: object
+        list:
+          min: 1
+          max: 4
+          collapsible:
+            summary: "{destacado} {texto}"
+        fields:
+          - name: destacado
+            label: Texto en negrita
+            type: string
+            required: true
+            options: { maxlength: 50 }
+          - name: texto
+            label: Texto normal (opcional)
+            type: string
+            options: { maxlength: 80 }
+      - name: boton
+        label: Botón
+        type: object
+        fields:
+          - name: texto
+            label: Texto del botón
+            type: string
+            required: true
+            options: { maxlength: 40 }
+          - name: enlace
+            label: A dónde lleva
+            type: select
+            required: true
+            options:
+              values:
+                - { value: solicita-informacion.html, label: Formulario de inscripción }
+                - { value: programas.html, label: Programas }
+                - { value: galeria.html, label: Galería de cohortes }
+                - { value: preguntas.html, label: Preguntas frecuentes }
+                - { value: contacto.html, label: Contacto }
+
+settings:
+  # Los commits salen a nombre de la app: el repositorio es público y así no
+  # se exponen los correos de quienes editan.
+  commit:
+    identity: app
+    templates:
+      create: "Contenido: crea {filename}"
+      update: "Contenido: actualiza {filename}"
+      delete: "Contenido: borra {filename}"
+      rename: "Contenido: renombra {oldFilename} a {newFilename}"

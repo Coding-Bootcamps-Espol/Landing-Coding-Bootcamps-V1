@@ -1,0 +1,16 @@
+{
+  "mensajes": [
+    {
+      "destacado": "Postulaciones abiertas 2026",
+      "texto": ""
+    },
+    {
+      "destacado": "VIP PASS:",
+      "texto": "tu programa + formación en GenAI"
+    }
+  ],
+  "boton": {
+    "texto": "¡Asegura tu pase VIP ahora!",
+    "enlace": "solicita-informacion.html"
+  }
+}

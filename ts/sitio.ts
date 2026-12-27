@@ -275,6 +275,71 @@
     });
   }
 
+  /* ── Galería de cohortes: filtro por programa y foto ampliada ──
+     Sin JS se ven todas las cohortes y cada foto se abre como enlace. */
+  function initCohortes(): void {
+    const lista = document.querySelector<HTMLElement>("[data-cohortes]");
+    if (!lista) return;
+    const cohortes = Array.from(lista.querySelectorAll<HTMLElement>(".cohorte"));
+    const filtros = document.querySelector<HTMLElement>("[data-cohortes-filtros]");
+    const estado = document.querySelector<HTMLElement>("[data-cohortes-estado]");
+    const botones = Array.from(filtros?.querySelectorAll<HTMLButtonElement>("[data-filtro]") || []);
+    if (filtros) filtros.hidden = botones.length === 0;
+    botones.forEach(function (boton): void {
+      boton.addEventListener("click", function (): void {
+        let visibles = 0;
+        botones.forEach(function (b): void { b.setAttribute("aria-pressed", String(b === boton)); });
+        cohortes.forEach(function (c): void {
+          c.hidden = Boolean(boton.dataset.filtro) && c.dataset.programa !== boton.dataset.filtro;
+          if (!c.hidden) visibles++;
+        });
+        if (estado) estado.textContent = visibles + (visibles === 1 ? " cohorte" : " cohortes");
+      });
+    });
+
+    const visor = document.createElement("dialog");
+    if (typeof visor.showModal !== "function") return;
+    visor.className = "visor";
+    visor.setAttribute("aria-label", "Foto ampliada");
+    visor.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>' +
+      '<button class="carousel-btn visor-cerrar" type="button" aria-label="Cerrar" autofocus><span aria-hidden="true">×</span></button>' +
+      '<div class="visor-pasos"><button class="carousel-btn" type="button" data-paso="-1" aria-label="Foto anterior"><svg width="24" height="24" aria-hidden="true"><use href="img/icons.svg#i-arrow-left"/></svg></button>' +
+      '<button class="carousel-btn" type="button" data-paso="1" aria-label="Foto siguiente"><svg width="24" height="24" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></button></div>';
+    document.body.appendChild(visor);
+    const imagen = visor.querySelector("img")!;
+    const pie = visor.querySelector("figcaption")!;
+    const pasos = visor.querySelector<HTMLElement>(".visor-pasos")!;
+    let grupo: HTMLAnchorElement[] = [];
+    let actual = 0;
+
+    function mostrar(i: number): void {
+      actual = (i + grupo.length) % grupo.length;
+      const texto = grupo[actual].querySelector("img")?.alt || "";
+      imagen.src = grupo[actual].href;
+      imagen.alt = texto;
+      pie.textContent = texto;
+      pasos.hidden = grupo.length < 2;
+    }
+
+    lista.addEventListener("click", function (e: MouseEvent): void {
+      const enlace = (e.target as Element).closest<HTMLAnchorElement>("a[data-foto]");
+      if (!enlace || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      grupo = Array.from(enlace.closest(".cohorte")!.querySelectorAll<HTMLAnchorElement>("a[data-foto]"));
+      mostrar(grupo.indexOf(enlace));
+      visor.showModal();
+    });
+    visor.addEventListener("click", function (e: MouseEvent): void {
+      const paso = (e.target as Element).closest<HTMLElement>("[data-paso]");
+      if (paso) mostrar(actual + Number(paso.dataset.paso));
+      else if (e.target === visor || (e.target as Element).closest(".visor-cerrar")) visor.close();
+    });
+    visor.addEventListener("keydown", function (e: KeyboardEvent): void {
+      if (e.key === "ArrowLeft") mostrar(actual - 1);
+      if (e.key === "ArrowRight") mostrar(actual + 1);
+    });
+  }
+
   function initScrollspy(): void {
     document.querySelectorAll<HTMLElement>("[data-scrollspy]").forEach(function (nav): void {
       const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
@@ -769,6 +834,7 @@
   initCarousel();
   initMarqueeControls();
   initFaqSearch();
+  initCohortes();
   initScrollspy();
   initTabs();
   initRoster();

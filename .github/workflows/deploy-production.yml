@@ -36,14 +36,14 @@ jobs:
       - name: Compilar ts/ → js/
         run: npm run build
 
-      - name: Sincronizar layout compartido
-        run: npm run sync:layout
+      - name: Generar contenido y sincronizar layout compartido
+        run: npm run build:content && npm run sync:layout
 
       - name: Comprobar que js/ y el layout están al día
         run: |
-          if ! git diff --quiet -- js/ '*.html'; then
-            echo "::error::js/ o el layout no coinciden con el código fuente. Ejecuta 'npm run build' y 'npm run sync:layout' y haz commit."
-            git diff --stat -- js/ '*.html'
+          if ! git diff --quiet -- js/ '*.html' sitemap.xml; then
+            echo "::error::js/, el contenido o el layout no coinciden con el código fuente. Ejecuta 'npm run build' y 'npm run contenido' y haz commit."
+            git diff --stat -- js/ '*.html' sitemap.xml
             exit 1
           fi
 
@@ -52,7 +52,7 @@ jobs:
 
       - name: Comprobar que dist/ está completo
         run: |
-          for f in index.html .htaccess 404.html programas.html solicita-informacion.html gracias.html; do
+          for f in index.html .htaccess 404.html programas.html galeria.html solicita-informacion.html gracias.html; do
             test -f "dist/$f" || { echo "::error::Falta dist/$f"; exit 1; }
           done
 

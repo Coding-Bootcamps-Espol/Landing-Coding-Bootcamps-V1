@@ -1,0 +1,32 @@
+[
+  {
+    "titulo": "Aniversario 64 de ESPOL",
+    "foto": "/img/galeria/espol-64-1200.webp",
+    "descripcion": "Bootcamper con su credencial frente al mural de los 64 años de ESPOL",
+    "tamano": "ancha"
+  },
+  {
+    "titulo": "Feria de proyectos",
+    "foto": "/img/galeria/feria-1200.webp",
+    "descripcion": "Estudiantes trabajando en laptops durante una feria de proyectos",
+    "tamano": "alta"
+  },
+  {
+    "titulo": "Bienvenida de bootcampers",
+    "foto": "/img/galeria/credenciales-1200.webp",
+    "descripcion": "Credencial de un bootcamper sobre la mesa",
+    "tamano": "normal"
+  },
+  {
+    "titulo": "Equipo y aliados",
+    "foto": "/img/galeria/equipo-nosotros-7412b7-1200.webp",
+    "descripcion": "Equipo de Coding Bootcamps ESPOL frente a un fondo de ESPOL",
+    "tamano": "ancha"
+  },
+  {
+    "titulo": "Charla informativa",
+    "foto": "/img/galeria/estudiante-brochure-1200.webp",
+    "descripcion": "Estudiante leyendo el brochure de un programa",
+    "tamano": "normal"
+  }
+]

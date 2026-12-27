@@ -446,6 +446,8 @@
   .gallery { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 13rem; }
 }
 
+.gallery-mas { margin-top: 2rem; }
+
 /* ── Preguntas frecuentes ── */
 .faq-layout { display: grid; gap: 2.5rem; }
 .faq-aside { display: grid; gap: 1.25rem; align-content: start; align-self: start; justify-items: start; }
