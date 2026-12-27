@@ -30,5 +30,5 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-  <!-- contenido:cohortes-sitemap --><!-- /contenido:cohortes-sitemap -->
+  <!-- contenido:cohortes-sitemap --><url><loc>https://bootcamps.espol.edu.ec/galeria.html</loc></url><!-- /contenido:cohortes-sitemap -->
 </urlset>
