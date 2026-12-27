@@ -73,14 +73,30 @@ content:
         label: Frase corta (opcional)
         type: text
         options: { maxlength: 220 }
-      - name: fotos
-        label: Fotos
-        description: La primera se ve más grande; usa la foto grupal. Sube la foto tal como está, el sistema la hace liviana.
-        type: image
+      - name: secciones
+        label: Subsecciones
+        description: "Divide las fotos por momentos. Por ejemplo: Bienvenida, Hackathon, Graduación. La primera foto de la primera subsección es la portada."
+        type: object
         required: true
-        options:
-          media: cohortes
-          multiple: { max: 12 }
+        list:
+          min: 1
+          max: 12
+          collapsible:
+            summary: "{titulo}"
+        fields:
+          - name: titulo
+            label: Título
+            type: string
+            required: true
+            options: { maxlength: 40 }
+          - name: fotos
+            label: Fotos
+            description: La primera se ve más grande. Sube las fotos tal como están, el sistema las hace livianas.
+            type: image
+            required: true
+            options:
+              media: cohortes
+              multiple: { max: 20 }
       - name: autorizacion
         label: Las personas de las fotos autorizaron publicarlas
         description: Sin esto marcado, la cohorte no aparece en la web. No subas fotos sin permiso, porque el repositorio es público y conserva el historial.
@@ -121,14 +137,30 @@ content:
         label: Frase corta (opcional)
         type: text
         options: { maxlength: 220 }
-      - name: fotos
-        label: Fotos
-        description: La primera se ve más grande. Sube la foto tal como está, el sistema la hace liviana.
-        type: image
+      - name: secciones
+        label: Subsecciones
+        description: "Divide las fotos por momentos. Por ejemplo: Entrevistas, Empresas. La primera foto de la primera subsección es la portada."
+        type: object
         required: true
-        options:
-          media: empleabilidad
-          multiple: { max: 12 }
+        list:
+          min: 1
+          max: 12
+          collapsible:
+            summary: "{titulo}"
+        fields:
+          - name: titulo
+            label: Título
+            type: string
+            required: true
+            options: { maxlength: 40 }
+          - name: fotos
+            label: Fotos
+            description: La primera se ve más grande. Sube las fotos tal como están, el sistema las hace livianas.
+            type: image
+            required: true
+            options:
+              media: empleabilidad
+              multiple: { max: 20 }
       - name: autorizacion
         label: Las personas de las fotos autorizaron publicarlas
         description: Sin esto marcado, el evento no aparece en la web. No subas fotos sin permiso, porque el repositorio es público y conserva el historial.

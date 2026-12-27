@@ -342,6 +342,10 @@ html:not(.navidad) .regalo[data-regalo] { display: none; }
 .page-hero[data-nieve] > .wrap { position: relative; z-index: 1; }
 .page-hero[data-nieve] .nieve-oscura { opacity: 1; }
 
+/* ── Galería: el índice del álbum deja sitio a la guirnalda ── */
+.navidad .album-indice .wrap { padding-top: 1.75rem; }
+.navidad .album-seccion { scroll-margin-top: 4.25rem; }
+
 /* ── 404: el 0 es una esfera ── */
 .navidad .not-found-code span {
   position: relative;

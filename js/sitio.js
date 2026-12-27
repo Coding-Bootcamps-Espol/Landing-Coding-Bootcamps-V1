@@ -324,6 +324,23 @@
                     estado.textContent = visibles + (visibles === 1 ? " resultado" : " resultados");
             });
         });
+        // "Ver las N fotos": cambia el mosaico por todas las fotos de la subsección.
+        document.querySelectorAll(".album-seccion").forEach(function (seccion) {
+            const boton = seccion.querySelector(".album-ver");
+            const fotos = seccion.querySelector(".album-fotos");
+            if (!boton || !fotos)
+                return;
+            const texto = boton.textContent;
+            seccion.querySelectorAll("[data-ver-todas]").forEach(function (b) {
+                b.addEventListener("click", function () {
+                    const abierta = fotos.classList.toggle("is-abierta");
+                    boton.setAttribute("aria-expanded", String(abierta));
+                    boton.textContent = abierta ? "Ver menos" : texto;
+                    if (b !== boton)
+                        boton.focus({ preventScroll: true });
+                });
+            });
+        });
         const visor = document.createElement("dialog");
         if (typeof visor.showModal !== "function")
             return;
@@ -352,7 +369,7 @@
             if (!enlace || e.ctrlKey || e.metaKey || e.shiftKey)
                 return;
             e.preventDefault();
-            grupo = Array.from(enlace.closest(".cohorte").querySelectorAll("a[data-foto]"));
+            grupo = Array.from(enlace.closest(".album-seccion").querySelectorAll("a[data-foto]"));
             mostrar(grupo.indexOf(enlace));
             visor.showModal();
         });

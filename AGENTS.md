@@ -65,7 +65,7 @@ Personas no técnicas editan en **Pages CMS** (`.pages.yml` define qué pueden t
 - `scripts/build-content.mjs` escribe cada bloque entre `<!-- contenido:NOMBRE -->…<!-- /contenido:NOMBRE -->`. **No edites dentro de esas marcas**: cambia el JSON o la plantilla del script. Si agregas un campo, agrégalo también a `.pages.yml` o el panel lo borra al guardar.
 - Editable: preguntas, testimonios, galería del inicio, barra promocional (solo los mensajes normales), cohortes y empleabilidad (eventos, con sección propia en galeria.html).
 - `scripts/imagenes/optimizar.mjs` convierte las fotos a WebP de 1200 y 640 px, quita los metadatos (GPS) y borra la original.
-- **galeria.html**: una cohorte o evento solo se publica si `autorizacion` es true. Sin nada publicado, la página es `noindex` y no se enlaza.
+- **galeria.html**: tarjetas de portada y un `.album` por cohorte o evento en la misma página; el ancla de la URL decide cuál se ve (CSS `:target`/`:has()`). Cada JSON lleva `secciones` (`titulo` + `fotos`); la portada es la primera foto de la primera. Desde la sexta foto se ocultan tras "Ver las N fotos". Una cohorte o evento solo se publica si `autorizacion` es true. Sin nada publicado, la página es `noindex` y no se enlaza.
 - Al hacer push a `develop`, el workflow regenera el HTML y lo guarda con un commit de `github-actions[bot]`: haz `git pull` antes de volver a subir cambios.
 
 ### TypeScript
