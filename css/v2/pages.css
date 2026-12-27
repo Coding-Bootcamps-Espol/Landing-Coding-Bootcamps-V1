@@ -386,11 +386,14 @@ html:not(.js) .prog-seg-tab[aria-selected="true"] { background: var(--accent); }
 .check-list { list-style: none; display: grid; gap: 0.7rem; }
 .check-list li { display: flex; gap: 0.7rem; color: var(--text-muted); }
 .check-list svg { width: 1.2rem; height: 1.2rem; flex-shrink: 0; color: var(--p-to, var(--accent)); margin-top: 0.15rem; }
+/* Macro Credencial como primer punto (Data Science y BDA) */
+.check-list .check-cred { align-items: center; gap: 1.1rem; margin-bottom: 0.5rem; color: var(--ink); font-size: 1.0625rem; }
+.check-cred img { width: 3.5rem; height: auto; flex-shrink: 0; }
 /* Tecnologías del programa (tarjetas estáticas) */
 .tech-grid { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .tech-grid .tech-card { margin: 0; }
 
-/* Macro Credencial ESPOL (los tres programas) */
+/* Macro Credencial ESPOL y certificaciones (solo Full Stack) */
 .program-cert {
   display: grid;
   gap: 1.5rem;
