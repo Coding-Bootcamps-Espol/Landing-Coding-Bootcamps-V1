@@ -981,6 +981,21 @@ html:not(.js) :is(.album-ver, .album-mas) { display: none; }
   transition: transform var(--dur) var(--ease-out), box-shadow var(--dur);
 }
 .album-fotos a:hover, .album-fotos a:focus-visible { transform: translateY(-4px); box-shadow: var(--shadow-m); }
+.album-fotos a[data-video] { position: relative; }
+.album-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--white);
+  transition: background var(--dur);
+}
+.album-fotos a:is(:hover, :focus-visible) .album-play { background: var(--accent-strong); }
 .js .album-fotos:not(.is-abierta) li:nth-child(n + 6) { display: none; }
 .album-mas {
   position: absolute;
@@ -1021,11 +1036,23 @@ html:not(.js) :is(.album-ver, .album-mas) { display: none; }
   background: transparent;
   color: var(--white);
 }
+/* Deja libre la esquina del botón de cerrar */
+@media (max-width: 1199px) { .visor { padding-top: 5.5rem; } }
 .visor[open] { display: grid; place-items: start center; }
 .visor::backdrop { background: var(--ink-a95); }
-.visor figure { display: grid; gap: 1rem; justify-items: center; pointer-events: none; }
+.visor figure { display: grid; gap: 1rem; justify-items: center; width: 100%; pointer-events: none; }
 .visor img { width: auto; max-width: 100%; height: auto; max-height: calc(100dvh - 14rem); border-radius: var(--radius-m); }
+.visor img[hidden] { display: none; }
 .visor figcaption { text-align: center; }
+.visor-video {
+  width: min(100%, calc((100dvh - 14rem) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--ink);
+  pointer-events: auto;
+}
+.visor-video--vertical { width: min(100%, calc((100dvh - 14rem) * 9 / 16)); aspect-ratio: 9 / 16; }
 .visor-cerrar { position: fixed; top: 1.25rem; right: 1.25rem; font-size: 1.75rem; line-height: 1; }
 .visor-pasos { position: fixed; bottom: 1.25rem; left: 50%; display: flex; gap: 0.75rem; transform: translateX(-50%); }
 .visor-pasos[hidden] { display: none; }

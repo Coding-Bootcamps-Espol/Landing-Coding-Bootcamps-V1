@@ -5,13 +5,16 @@
 // en el JSON y borra la original. Al convertir se eliminan los metadatos de la foto
 // (cámara, fecha y ubicación GPS).
 //
+// También baja la miniatura de cada video de YouTube a img/videos/.
+//
 // Una foto ya optimizada se reconoce porque termina en "-1200.webp".
 // Uso: npm run imagenes   (el workflow de staging lo ejecuta en cada cambio)
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { idYoutube, miniatura } from "../youtube.mjs";
 
 const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const ANCHOS = [1200, 640];
@@ -77,7 +80,30 @@ async function optimizar(ruta) {
   }
 }
 
+const videos = new Set();
+
+async function bajarMiniatura(id) {
+  const base = miniatura(id).replace(LISTA, "");
+  if (ANCHOS.every((ancho) => existsSync(enDisco(`${base}-${ancho}.webp`)))) return;
+  // No todos los videos tienen la versión grande. La otra es 4:3 con franjas negras: se recorta a 16:9.
+  for (const [nombre, recorte] of [["maxresdefault"], ["hqdefault", { left: 0, top: 45, width: 480, height: 270 }]]) {
+    try {
+      const respuesta = await fetch(`https://i.ytimg.com/vi/${id}/${nombre}.jpg`, { signal: AbortSignal.timeout(15000) });
+      if (!respuesta.ok) continue;
+      const original = Buffer.from(await respuesta.arrayBuffer());
+      mkdirSync(dirname(enDisco(base)), { recursive: true });
+      await escribirVersiones(recorte ? await sharp(original).extract(recorte).toBuffer() : original, base);
+      console.log(`miniatura del video ${id} guardada`);
+      return;
+    } catch (error) {
+      console.log(`miniatura ${nombre} de ${id}: ${error.message}`);
+    }
+  }
+  console.log(`::warning::No se pudo obtener la miniatura del video ${id}. Revisa que exista y que no sea privado; no se mostrará.`);
+}
+
 async function recorrer(valor) {
+  if (typeof valor === "string" && idYoutube(valor)) videos.add(idYoutube(valor));
   if (typeof valor === "string") return SUBIDA.test(valor) ? optimizar(valor) : valor;
   if (Array.isArray(valor)) {
     const lista = [];
@@ -97,6 +123,8 @@ for (const archivo of jsons) {
   const despues = await recorrer(antes);
   if (JSON.stringify(antes) !== JSON.stringify(despues)) writeFileSync(archivo, JSON.stringify(despues, null, 2) + "\n");
 }
+
+for (const id of videos) await bajarMiniatura(id);
 
 // Borra las originales, salvo que alguna página las use fuera de los bloques generados.
 const fijo = readdirSync(root).filter((f) => f.endsWith(".html"))

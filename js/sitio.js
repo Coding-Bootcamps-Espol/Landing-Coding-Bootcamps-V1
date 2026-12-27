@@ -345,22 +345,40 @@
         if (typeof visor.showModal !== "function")
             return;
         visor.className = "visor";
-        visor.setAttribute("aria-label", "Foto ampliada");
+        visor.setAttribute("aria-label", "Foto o video ampliado");
         visor.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>' +
             '<button class="carousel-btn visor-cerrar" type="button" aria-label="Cerrar" autofocus><span aria-hidden="true">×</span></button>' +
-            '<div class="visor-pasos"><button class="carousel-btn" type="button" data-paso="-1" aria-label="Foto anterior"><svg width="24" height="24" aria-hidden="true"><use href="img/icons.svg#i-arrow-left"/></svg></button>' +
-            '<button class="carousel-btn" type="button" data-paso="1" aria-label="Foto siguiente"><svg width="24" height="24" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></button></div>';
+            '<div class="visor-pasos"><button class="carousel-btn" type="button" data-paso="-1" aria-label="Anterior"><svg width="24" height="24" aria-hidden="true"><use href="img/icons.svg#i-arrow-left"/></svg></button>' +
+            '<button class="carousel-btn" type="button" data-paso="1" aria-label="Siguiente"><svg width="24" height="24" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></button></div>';
         document.body.appendChild(visor);
         const imagen = visor.querySelector("img");
         const pie = visor.querySelector("figcaption");
         const pasos = visor.querySelector(".visor-pasos");
         let grupo = [];
         let actual = 0;
+        function quitarVideo() { visor.querySelector("iframe")?.remove(); }
         function mostrar(i) {
             actual = (i + grupo.length) % grupo.length;
-            const texto = grupo[actual].querySelector("img")?.alt || "";
-            imagen.src = grupo[actual].href;
-            imagen.alt = texto;
+            const enlace = grupo[actual];
+            const video = enlace.dataset.video;
+            const texto = enlace.dataset.titulo || enlace.querySelector("img")?.alt || "";
+            quitarVideo();
+            imagen.hidden = Boolean(video);
+            if (video) {
+                // El reproductor se crea al abrirlo: antes de eso no se carga nada de YouTube.
+                const marco = document.createElement("iframe");
+                marco.className = "visor-video" + ("vertical" in enlace.dataset ? " visor-video--vertical" : "");
+                marco.title = texto;
+                marco.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+                marco.allowFullscreen = true;
+                marco.referrerPolicy = "strict-origin-when-cross-origin";
+                marco.src = "https://www.youtube-nocookie.com/embed/" + video + "?autoplay=1&rel=0&playsinline=1";
+                pie.before(marco);
+            }
+            else {
+                imagen.src = enlace.href;
+                imagen.alt = texto;
+            }
             pie.textContent = texto;
             pasos.hidden = grupo.length < 2;
         }
@@ -380,6 +398,7 @@
             else if (e.target === visor || e.target.closest(".visor-cerrar"))
                 visor.close();
         });
+        visor.addEventListener("close", quitarVideo);
         visor.addEventListener("keydown", function (e) {
             if (e.key === "ArrowLeft")
                 mostrar(actual - 1);

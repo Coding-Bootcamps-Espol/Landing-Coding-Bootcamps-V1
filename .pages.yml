@@ -83,7 +83,7 @@ content:
         options: { maxlength: 220 }
       - name: secciones
         label: Subsecciones
-        description: "Divide las fotos por momentos. Por ejemplo: Bienvenida, Hackathon, Graduación. La primera foto de la primera subsección es la portada."
+        description: "Divide las fotos y los videos por momentos. Por ejemplo: Bienvenida, Hackathon, Graduación. La primera foto de la primera subsección es la portada."
         type: object
         required: true
         list:
@@ -101,12 +101,31 @@ content:
             label: Fotos
             description: La primera se ve más grande. Sube las fotos tal como están, el sistema las hace livianas.
             type: image
-            required: true
             options:
               media: cohortes
               multiple: { max: 20 }
+          - name: videos
+            label: Videos de YouTube (opcional)
+            type: object
+            list:
+              max: 6
+              collapsible:
+                summary: "{titulo}"
+            fields:
+              - name: enlace
+                label: Enlace del video
+                description: "Cópialo de YouTube con el botón Compartir. Puede ser público o «No listado», pero no privado."
+                type: string
+                required: true
+                pattern:
+                  regex: "^https?://((www|m)\\.)?(youtube\\.com|youtu\\.be)/\\S+\\s*$"
+                  message: Pega un enlace de YouTube, por ejemplo https://youtu.be/...
+              - name: titulo
+                label: Título del video (opcional)
+                type: string
+                options: { maxlength: 80 }
       - name: autorizacion
-        label: Las personas de las fotos autorizaron publicarlas
+        label: Las personas de las fotos y los videos autorizaron publicarlas
         description: Sin esto marcado, la cohorte no aparece en la web. No subas fotos sin permiso, porque el repositorio es público y conserva el historial.
         type: boolean
         default: false
@@ -147,7 +166,7 @@ content:
         options: { maxlength: 220 }
       - name: secciones
         label: Subsecciones
-        description: "Divide las fotos por momentos. Por ejemplo: Entrevistas, Empresas. La primera foto de la primera subsección es la portada."
+        description: "Divide las fotos y los videos por momentos. Por ejemplo: Entrevistas, Empresas. La primera foto de la primera subsección es la portada."
         type: object
         required: true
         list:
@@ -165,12 +184,31 @@ content:
             label: Fotos
             description: La primera se ve más grande. Sube las fotos tal como están, el sistema las hace livianas.
             type: image
-            required: true
             options:
               media: empleabilidad
               multiple: { max: 20 }
+          - name: videos
+            label: Videos de YouTube (opcional)
+            type: object
+            list:
+              max: 6
+              collapsible:
+                summary: "{titulo}"
+            fields:
+              - name: enlace
+                label: Enlace del video
+                description: "Cópialo de YouTube con el botón Compartir. Puede ser público o «No listado», pero no privado."
+                type: string
+                required: true
+                pattern:
+                  regex: "^https?://((www|m)\\.)?(youtube\\.com|youtu\\.be)/\\S+\\s*$"
+                  message: Pega un enlace de YouTube, por ejemplo https://youtu.be/...
+              - name: titulo
+                label: Título del video (opcional)
+                type: string
+                options: { maxlength: 80 }
       - name: autorizacion
-        label: Las personas de las fotos autorizaron publicarlas
+        label: Las personas de las fotos y los videos autorizaron publicarlas
         description: Sin esto marcado, el evento no aparece en la web. No subas fotos sin permiso, porque el repositorio es público y conserva el historial.
         type: boolean
         default: false
@@ -211,7 +249,7 @@ content:
         options: { maxlength: 220 }
       - name: secciones
         label: Subsecciones
-        description: "Divide las fotos por momentos. Por ejemplo: Intercambio de regalos, Juegos. La primera foto de la primera subsección es la portada."
+        description: "Divide las fotos y los videos por momentos. Por ejemplo: Intercambio de regalos, Juegos. La primera foto de la primera subsección es la portada."
         type: object
         required: true
         list:
@@ -229,12 +267,31 @@ content:
             label: Fotos
             description: La primera se ve más grande. Sube las fotos tal como están, el sistema las hace livianas.
             type: image
-            required: true
             options:
               media: general
               multiple: { max: 20 }
+          - name: videos
+            label: Videos de YouTube (opcional)
+            type: object
+            list:
+              max: 6
+              collapsible:
+                summary: "{titulo}"
+            fields:
+              - name: enlace
+                label: Enlace del video
+                description: "Cópialo de YouTube con el botón Compartir. Puede ser público o «No listado», pero no privado."
+                type: string
+                required: true
+                pattern:
+                  regex: "^https?://((www|m)\\.)?(youtube\\.com|youtu\\.be)/\\S+\\s*$"
+                  message: Pega un enlace de YouTube, por ejemplo https://youtu.be/...
+              - name: titulo
+                label: Título del video (opcional)
+                type: string
+                options: { maxlength: 80 }
       - name: autorizacion
-        label: Las personas de las fotos autorizaron publicarlas
+        label: Las personas de las fotos y los videos autorizaron publicarlas
         description: Sin esto marcado, el evento no aparece en la web. No subas fotos sin permiso, porque el repositorio es público y conserva el historial.
         type: boolean
         default: false

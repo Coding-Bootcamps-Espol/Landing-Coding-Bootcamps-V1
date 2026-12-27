@@ -7,6 +7,7 @@
 import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { idYoutube, miniatura } from "./youtube.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const TEMAS = [
@@ -27,6 +28,7 @@ const leer = (archivo) => JSON.parse(readFileSync(join(root, "contenido", archiv
 const avisar = (mensaje) => console.log(`::warning::${mensaje}`);
 const limpio = (texto) => String(texto ?? "").trim();
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+const cuenta = (fotos, videos) => [fotos && plural(fotos, "foto", "fotos"), videos && plural(videos, "video", "videos")].filter(Boolean).join(" y ");
 
 /* ── Texto ── */
 
@@ -147,7 +149,20 @@ function bloquesGaleria() {
   };
 }
 
-// Cohortes y eventos: un JSON por álbum de fotos.
+// Fotos y videos de una subsección. Los videos van justo después de la primera foto,
+// para que no queden ocultos tras el botón "Ver todo".
+function leerSeccion(s, donde) {
+  const fotos = [].concat(s?.fotos ?? []).map((r) => foto(r, donde)).filter(Boolean);
+  const videos = [].concat(s?.videos ?? []).map((v) => {
+    const id = idYoutube(v?.enlace);
+    if (!id) { avisar(`${donde}: "${v?.enlace ?? ""}" no es un enlace de un video de YouTube. No se muestra.`); return null; }
+    const imagen = foto(miniatura(id), donde);
+    return imagen && { ...imagen, video: id, titulo: limpio(v.titulo), vertical: /\/shorts\//i.test(v.enlace) };
+  }).filter(Boolean);
+  return { titulo: limpio(s?.titulo) || "Fotos", fotos: fotos.length, videos: videos.length, piezas: [...fotos.slice(0, 1), ...videos, ...fotos.slice(1)] };
+}
+
+// Cohortes y eventos: un JSON por álbum de fotos y videos.
 function leerAlbumes(tipo) {
   const carpeta = join(root, "contenido", tipo);
   if (!existsSync(carpeta)) return [];
@@ -159,11 +174,8 @@ function leerAlbumes(tipo) {
       // Sin la autorización marcada, el álbum se queda como borrador.
       if (!c.autorizacion) { avisar(`${tipo}, "${c.nombre}": falta marcar la autorización de las fotos. No se publica.`); return false; }
       if ((tipo === "cohortes" && !PROGRAMAS[c.programa]) || !c.nombre) { avisar(`${tipo}, "${c.id}": falta el nombre o el programa. No se publica.`); return false; }
-      c.secciones = [].concat(c.secciones ?? []).map((s) => ({
-        titulo: limpio(s?.titulo) || "Fotos",
-        fotos: [].concat(s?.fotos ?? []).map((r) => foto(r, `${tipo}, "${c.nombre}"`)).filter(Boolean),
-      })).filter((s) => s.fotos.length);
-      if (!c.secciones.length) { avisar(`${tipo}, "${c.nombre}": no tiene fotos. No se publica.`); return false; }
+      c.secciones = [].concat(c.secciones ?? []).map((s) => leerSeccion(s, `${tipo}, "${c.nombre}"`)).filter((s) => s.piezas.length);
+      if (!c.secciones.length) { avisar(`${tipo}, "${c.nombre}": no tiene fotos ni videos. No se publica.`); return false; }
       return true;
     })
     .sort((a, b) => limpio(b.fecha).localeCompare(limpio(a.fecha)) || a.nombre.localeCompare(b.nombre));
@@ -193,7 +205,7 @@ function bloquesCohortes() {
       categoria: evento ? c.tipo : c.programa,
       id: `${evento ? evento.ancla : "cohorte"}-${c.id.normalize("NFD").replace(/[^\w-]+/g, "")}`,
       fecha: fecha && `<time datetime="${esc(c.fecha).slice(0, 7)}">${fecha}</time>`,
-      total: plural(c.secciones.reduce((n, s) => n + s.fotos.length, 0), "foto", "fotos"),
+      total: cuenta(c.secciones.reduce((n, s) => n + s.fotos, 0), c.secciones.reduce((n, s) => n + s.videos, 0)),
     };
   };
   // Portada en la galería: abre el álbum con el ancla (#id); lo muestra el CSS con :target.
@@ -202,24 +214,33 @@ function bloquesCohortes() {
     const h = programa ? "h2" : "h3";
     return `
           <a class="cohorte cohorte--${categoria}" href="#${id}" data-programa="${categoria}" data-reveal style="--i:${i % 3}">
-            <span class="cohorte-portada">${c.secciones[0].fotos[0].img("", "(min-width: 960px) 30vw, (min-width: 640px) 46vw, 92vw")}</span>${programa ? `
+            <span class="cohorte-portada">${c.secciones[0].piezas[0].img("", "(min-width: 960px) 30vw, (min-width: 640px) 46vw, 92vw")}</span>${programa ? `
             <span class="cohorte-programa">${programa}</span>` : ""}
             <${h}>${esc(c.nombre)}</${h}>
             <span class="cohorte-datos">${[fecha, `<span>${total}</span>`].filter(Boolean).join("")}</span>
           </a>`;
   };
   const seccion = (c, s, idSeccion) => {
-    const n = s.fotos.length;
+    const n = s.piezas.length;
     const extra = n - 5;
+    const verTodo = s.videos ? `Ver todo (${n})` : `Ver las ${n} fotos`;
+    let numFoto = 0;
+    let numVideo = 0;
+    const pieza = (p, i) => {
+      if (!p.video) return `<a href="${p.grande}" data-foto>${p.img(`${c.nombre}, ${s.titulo}: foto ${++numFoto} de ${s.fotos}`, sizes(i))}</a>`;
+      numVideo++;
+      const titulo = p.titulo || `${c.nombre}, ${s.titulo}: video ${numVideo} de ${s.videos}`;
+      return `<a href="https://www.youtube.com/watch?v=${p.video}" data-foto data-video="${p.video}"${p.vertical ? " data-vertical" : ""} data-titulo="${esc(titulo)}">${p.img(`Ver video: ${titulo}`, sizes(i))}<span class="album-play" aria-hidden="true"><svg width="24" height="24"><use href="img/icons.svg#i-play"/></svg></span></a>`;
+    };
     const sizes = (i) => (n === 1 ? "92vw" : i ? "(min-width: 768px) 30vw, 46vw" : "(min-width: 768px) 46vw, 92vw");
     return `
           <section class="album-seccion" id="${idSeccion}" aria-labelledby="${idSeccion}-t">
             <div class="album-seccion-head">
-              <div><h3 id="${idSeccion}-t">${esc(s.titulo)}</h3><p>${plural(n, "foto", "fotos")}</p></div>${extra > 0 ? `
-              <button class="album-ver" type="button" data-ver-todas aria-expanded="false" aria-controls="${idSeccion}-f">Ver las ${n} fotos</button>` : ""}
+              <div><h3 id="${idSeccion}-t">${esc(s.titulo)}</h3><p>${cuenta(s.fotos, s.videos)}</p></div>${extra > 0 ? `
+              <button class="album-ver" type="button" data-ver-todas aria-expanded="false" aria-controls="${idSeccion}-f">${verTodo}</button>` : ""}
             </div>
-            <ul class="album-fotos album-fotos--${Math.min(n, 5)}" id="${idSeccion}-f">${s.fotos.map((a, i) => `
-              <li><a href="${a.grande}" data-foto>${a.img(`${c.nombre}, ${s.titulo}: foto ${i + 1} de ${n}`, sizes(i))}</a>${i === 4 && extra > 0 ? `<button class="album-mas" type="button" data-ver-todas aria-label="Ver las ${n} fotos">+${extra}</button>` : ""}</li>`).join("")}
+            <ul class="album-fotos album-fotos--${Math.min(n, 5)}" id="${idSeccion}-f">${s.piezas.map((p, i) => `
+              <li>${pieza(p, i)}${i === 4 && extra > 0 ? `<button class="album-mas" type="button" data-ver-todas aria-label="${verTodo}">+${extra}</button>` : ""}</li>`).join("")}
             </ul>
           </section>`;
   };
@@ -238,7 +259,7 @@ function bloquesCohortes() {
             <p class="page-hero-lead">${esc(c.descripcion)}</p>` : ""}
           </div>
         </header>${c.secciones.length > 1 ? `
-        <nav class="album-indice" aria-label="Subsecciones de ${esc(c.nombre)}" data-scrollspy><div class="wrap">${c.secciones.map((s, i) => `<a class="chip" href="#${ids[i]}">${esc(s.titulo)} (${s.fotos.length})</a>`).join("")}</div></nav>` : ""}
+        <nav class="album-indice" aria-label="Subsecciones de ${esc(c.nombre)}" data-scrollspy><div class="wrap">${c.secciones.map((s, i) => `<a class="chip" href="#${ids[i]}">${esc(s.titulo)} (${s.piezas.length})</a>`).join("")}</div></nav>` : ""}
         <div class="wrap">${c.secciones.map((s, i) => seccion(c, s, ids[i])).join("")}
         </div>
       </article>`;
