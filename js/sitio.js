@@ -293,13 +293,12 @@
             }
         });
     }
-    /* ── Galería de cohortes: filtro por programa y foto ampliada ──
-       Sin JS se ven todas las cohortes y cada foto se abre como enlace. */
+    /* ── Galería (cohortes y empleabilidad): filtro y foto ampliada ──
+       Sin JS se ven todos los álbumes y cada foto se abre como enlace. */
     function initCohortes() {
-        const lista = document.querySelector("[data-cohortes]");
-        if (!lista)
+        const listas = Array.from(document.querySelectorAll("[data-cohortes]"));
+        if (listas.length === 0)
             return;
-        const cohortes = Array.from(lista.querySelectorAll(".cohorte"));
         const filtros = document.querySelector("[data-cohortes-filtros]");
         const estado = document.querySelector("[data-cohortes-estado]");
         const botones = Array.from(filtros?.querySelectorAll("[data-filtro]") || []);
@@ -309,13 +308,20 @@
             boton.addEventListener("click", function () {
                 let visibles = 0;
                 botones.forEach(function (b) { b.setAttribute("aria-pressed", String(b === boton)); });
-                cohortes.forEach(function (c) {
-                    c.hidden = Boolean(boton.dataset.filtro) && c.dataset.programa !== boton.dataset.filtro;
-                    if (!c.hidden)
-                        visibles++;
+                listas.forEach(function (lista) {
+                    let enLista = 0;
+                    lista.querySelectorAll(".cohorte").forEach(function (c) {
+                        c.hidden = Boolean(boton.dataset.filtro) && c.dataset.programa !== boton.dataset.filtro;
+                        if (!c.hidden)
+                            enLista++;
+                    });
+                    const seccion = lista.closest("section");
+                    if (seccion)
+                        seccion.hidden = Boolean(boton.dataset.filtro) && enLista === 0;
+                    visibles += enLista;
                 });
                 if (estado)
-                    estado.textContent = visibles + (visibles === 1 ? " cohorte" : " cohortes");
+                    estado.textContent = visibles + (visibles === 1 ? " resultado" : " resultados");
             });
         });
         const visor = document.createElement("dialog");
@@ -341,7 +347,7 @@
             pie.textContent = texto;
             pasos.hidden = grupo.length < 2;
         }
-        lista.addEventListener("click", function (e) {
+        document.addEventListener("click", function (e) {
             const enlace = e.target.closest("a[data-foto]");
             if (!enlace || e.ctrlKey || e.metaKey || e.shiftKey)
                 return;

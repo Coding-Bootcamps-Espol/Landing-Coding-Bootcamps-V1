@@ -16,7 +16,7 @@ import sharp from "sharp";
 const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const ANCHOS = [1200, 640];
 const CALIDAD = 74;
-const SUBIDA = /^\/?img\/(galeria|cohortes)\/.+\.(jpe?g|png|webp)$/i;
+const SUBIDA = /^\/?img\/(galeria|cohortes|empleabilidad)\/.+\.(jpe?g|png|webp)$/i;
 const LISTA = /-1200\.webp$/;
 
 const jsons = [];

@@ -17,6 +17,14 @@ media:
     rename: random
     maxsize: 12MB
 
+  - name: empleabilidad
+    label: Fotos de empleabilidad
+    input: img/empleabilidad
+    output: /img/empleabilidad
+    extensions: [jpg, jpeg, png, webp]
+    rename: random
+    maxsize: 12MB
+
 content:
   - name: cohortes
     label: Galería de cohortes
@@ -76,6 +84,54 @@ content:
       - name: autorizacion
         label: Las personas de las fotos autorizaron publicarlas
         description: Sin esto marcado, la cohorte no aparece en la web. No subas fotos sin permiso, porque el repositorio es público y conserva el historial.
+        type: boolean
+        default: false
+
+  - name: empleabilidad
+    label: Empleabilidad
+    type: collection
+    path: contenido/empleabilidad
+    format: json
+    filename: "{fields.fecha}-{fields.nombre}.json"
+    create:
+      label: Agregar evento
+    exclude: [.gitkeep]
+    view:
+      primary: nombre
+      fields: [nombre, fecha, autorizacion]
+      sort: [fecha, nombre]
+      search: [nombre]
+      default:
+        sort: fecha
+        order: desc
+    fields:
+      - name: nombre
+        label: Nombre del evento
+        description: "Por ejemplo: Feria de empleabilidad 2026"
+        type: string
+        required: true
+        options: { maxlength: 60 }
+      - name: fecha
+        label: Fecha del evento
+        description: En la web solo se muestran el mes y el año.
+        type: date
+        required: true
+        default: ""
+      - name: descripcion
+        label: Frase corta (opcional)
+        type: text
+        options: { maxlength: 220 }
+      - name: fotos
+        label: Fotos
+        description: La primera se ve más grande. Sube la foto tal como está, el sistema la hace liviana.
+        type: image
+        required: true
+        options:
+          media: empleabilidad
+          multiple: { max: 12 }
+      - name: autorizacion
+        label: Las personas de las fotos autorizaron publicarlas
+        description: Sin esto marcado, el evento no aparece en la web. No subas fotos sin permiso, porque el repositorio es público y conserva el historial.
         type: boolean
         default: false
 

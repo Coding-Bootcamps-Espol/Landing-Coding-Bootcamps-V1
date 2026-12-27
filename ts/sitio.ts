@@ -275,12 +275,11 @@
     });
   }
 
-  /* ── Galería de cohortes: filtro por programa y foto ampliada ──
-     Sin JS se ven todas las cohortes y cada foto se abre como enlace. */
+  /* ── Galería (cohortes y empleabilidad): filtro y foto ampliada ──
+     Sin JS se ven todos los álbumes y cada foto se abre como enlace. */
   function initCohortes(): void {
-    const lista = document.querySelector<HTMLElement>("[data-cohortes]");
-    if (!lista) return;
-    const cohortes = Array.from(lista.querySelectorAll<HTMLElement>(".cohorte"));
+    const listas = Array.from(document.querySelectorAll<HTMLElement>("[data-cohortes]"));
+    if (listas.length === 0) return;
     const filtros = document.querySelector<HTMLElement>("[data-cohortes-filtros]");
     const estado = document.querySelector<HTMLElement>("[data-cohortes-estado]");
     const botones = Array.from(filtros?.querySelectorAll<HTMLButtonElement>("[data-filtro]") || []);
@@ -289,11 +288,17 @@
       boton.addEventListener("click", function (): void {
         let visibles = 0;
         botones.forEach(function (b): void { b.setAttribute("aria-pressed", String(b === boton)); });
-        cohortes.forEach(function (c): void {
-          c.hidden = Boolean(boton.dataset.filtro) && c.dataset.programa !== boton.dataset.filtro;
-          if (!c.hidden) visibles++;
+        listas.forEach(function (lista): void {
+          let enLista = 0;
+          lista.querySelectorAll<HTMLElement>(".cohorte").forEach(function (c): void {
+            c.hidden = Boolean(boton.dataset.filtro) && c.dataset.programa !== boton.dataset.filtro;
+            if (!c.hidden) enLista++;
+          });
+          const seccion = lista.closest<HTMLElement>("section");
+          if (seccion) seccion.hidden = Boolean(boton.dataset.filtro) && enLista === 0;
+          visibles += enLista;
         });
-        if (estado) estado.textContent = visibles + (visibles === 1 ? " cohorte" : " cohortes");
+        if (estado) estado.textContent = visibles + (visibles === 1 ? " resultado" : " resultados");
       });
     });
 
@@ -321,7 +326,7 @@
       pasos.hidden = grupo.length < 2;
     }
 
-    lista.addEventListener("click", function (e: MouseEvent): void {
+    document.addEventListener("click", function (e: MouseEvent): void {
       const enlace = (e.target as Element).closest<HTMLAnchorElement>("a[data-foto]");
       if (!enlace || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();

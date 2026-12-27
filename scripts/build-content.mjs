@@ -141,16 +141,17 @@ function bloquesGaleria() {
   };
 }
 
-function leerCohortes() {
-  const carpeta = join(root, "contenido", "cohortes");
+// Cohortes y eventos de empleabilidad: un JSON por álbum de fotos.
+function leerAlbumes(tipo) {
+  const carpeta = join(root, "contenido", tipo);
   if (!existsSync(carpeta)) return [];
-  return readdirSync(carpeta).filter((f) => f.endsWith(".json")).map((f) => ({ id: f.slice(0, -5), ...leer(`cohortes/${f}`) }))
+  return readdirSync(carpeta).filter((f) => f.endsWith(".json")).map((f) => ({ id: f.slice(0, -5), ...leer(`${tipo}/${f}`) }))
     .filter((c) => {
-      // Sin la autorización marcada, la cohorte se queda como borrador.
-      if (!c.autorizacion) { avisar(`Cohorte "${c.nombre}": falta marcar la autorización de las fotos. No se publica.`); return false; }
-      if (!PROGRAMAS[c.programa] || !limpio(c.nombre)) { avisar(`Cohorte "${c.id}": falta el nombre o el programa. No se publica.`); return false; }
-      c.archivos = [].concat(c.fotos ?? []).map((r) => foto(r, `Cohorte "${c.nombre}"`)).filter(Boolean);
-      if (!c.archivos.length) { avisar(`Cohorte "${c.nombre}": no tiene fotos. No se publica.`); return false; }
+      // Sin la autorización marcada, el álbum se queda como borrador.
+      if (!c.autorizacion) { avisar(`${tipo}, "${c.nombre}": falta marcar la autorización de las fotos. No se publica.`); return false; }
+      if ((tipo === "cohortes" && !PROGRAMAS[c.programa]) || !limpio(c.nombre)) { avisar(`${tipo}, "${c.id}": falta el nombre o el programa. No se publica.`); return false; }
+      c.archivos = [].concat(c.fotos ?? []).map((r) => foto(r, `${tipo}, "${c.nombre}"`)).filter(Boolean);
+      if (!c.archivos.length) { avisar(`${tipo}, "${c.nombre}": no tiene fotos. No se publica.`); return false; }
       return true;
     })
     .sort((a, b) => limpio(b.fecha).localeCompare(limpio(a.fecha)) || a.nombre.localeCompare(b.nombre));
@@ -164,37 +165,55 @@ function mesYAnio(fecha) {
 }
 
 function bloquesCohortes() {
-  const cohortes = leerCohortes();
+  const cohortes = leerAlbumes("cohortes");
+  const eventos = leerAlbumes("empleabilidad");
   const presentes = Object.keys(PROGRAMAS).filter((p) => cohortes.some((c) => c.programa === p));
   const filtro = (valor, texto, activo) => `<button class="chip" type="button" data-filtro="${valor}" aria-pressed="${activo}">${texto}</button>`;
+  const categorias = [...presentes.map((p) => [p, PROGRAMAS[p]]), ...(eventos.length ? [["empleabilidad", "Empleabilidad"]] : [])];
   const tarjeta = (c) => {
-    const id = `cohorte-${c.id.normalize("NFD").replace(/[^\w-]+/g, "")}`;
+    const programa = PROGRAMAS[c.programa]; // los eventos de empleabilidad no tienen programa
+    const categoria = programa ? c.programa : "empleabilidad";
+    const h = programa ? "h2" : "h3";
+    const id = `${programa ? "cohorte" : "evento"}-${c.id.normalize("NFD").replace(/[^\w-]+/g, "")}`;
     const fecha = mesYAnio(c.fecha);
     const graduados = Number(c.graduados) > 0 ? plural(Number(c.graduados), "graduado", "graduados") : "";
     const datos = [fecha && `<time datetime="${esc(c.fecha).slice(0, 7)}">${fecha}</time>`, graduados && `<span>${graduados}</span>`].filter(Boolean).join("");
     return `
-        <article class="cohorte cohorte--${c.programa}" id="${id}" data-programa="${c.programa}" aria-labelledby="${id}-t" data-reveal>
-          <div class="cohorte-info">
-            <p class="cohorte-programa">${PROGRAMAS[c.programa]}</p>
-            <h2 id="${id}-t">${esc(c.nombre)}</h2>${datos ? `
+        <article class="cohorte cohorte--${categoria}" id="${id}" data-programa="${categoria}" aria-labelledby="${id}-t" data-reveal>
+          <div class="cohorte-info">${programa ? `
+            <p class="cohorte-programa">${programa}</p>` : ""}
+            <${h} id="${id}-t">${esc(c.nombre)}</${h}>${datos ? `
             <p class="cohorte-datos">${datos}</p>` : ""}${limpio(c.descripcion) ? `
             <p class="cohorte-texto">${esc(c.descripcion)}</p>` : ""}
           </div>
           <ul class="cohorte-fotos">${c.archivos.map((a, i) => `
-            <li><a href="${a.grande}" data-foto>${a.img(`${c.nombre}, ${PROGRAMAS[c.programa]}: foto ${i + 1} de ${c.archivos.length}`, i ? "(min-width: 960px) 18vw, 46vw" : "(min-width: 960px) 56vw, 92vw")}</a></li>`).join("")}
+            <li><a href="${a.grande}" data-foto>${a.img(`${[c.nombre, programa].filter(Boolean).join(", ")}: foto ${i + 1} de ${c.archivos.length}`, i ? "(min-width: 960px) 18vw, 46vw" : "(min-width: 960px) 56vw, 92vw")}</a></li>`).join("")}
           </ul>
         </article>`;
   };
-  const hay = cohortes.length > 0;
+  const hay = cohortes.length + eventos.length > 0;
   return {
-    // Mientras no haya cohortes publicadas, la página no se indexa ni se enlaza.
+    // Mientras no haya nada publicado, la página no se indexa ni se enlaza.
     "cohortes-robots": hay ? "" : '<meta name="robots" content="noindex">',
     "cohortes-sitemap": hay ? "<url><loc>https://bootcamps.espol.edu.ec/galeria.html</loc></url>" : "",
-    "cohortes-enlace-inicio": hay ? '<p class="gallery-mas"><a class="btn" href="galeria.html">Ver todas las cohortes <svg class="btn-arrow" width="18" height="18" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a></p>' : "",
+    "cohortes-enlace-inicio": hay ? '<p class="gallery-mas"><a class="btn" href="galeria.html">Ver toda la galería <svg class="btn-arrow" width="18" height="18" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a></p>' : "",
     "cohortes-enlace-menu": hay ? '<li><a class="nav-link" href="galeria.html">Galería</a></li>' : "",
-    "cohortes-enlace-pie": hay ? '<li><a href="galeria.html">Galería de cohortes</a></li>' : "",
-    "cohortes-filtros": presentes.length > 1 ? [filtro("", "Todas", true), ...presentes.map((p) => filtro(p, PROGRAMAS[p], false))].join("") : "",
-    "cohortes": hay ? cohortes.map(tarjeta).join("") + "\n        " : '<p class="cohortes-vacio">Estamos reuniendo las fotos de nuestras cohortes. Vuelve pronto.</p>',
+    "cohortes-enlace-pie": hay ? '<li><a href="galeria.html">Galería</a></li>' : "",
+    "cohortes-filtros": categorias.length > 1 ? [filtro("", "Todo", true), ...categorias.map(([id, texto]) => filtro(id, texto, false))].join("") : "",
+    "empleabilidad": eventos.length ? `
+    <section class="section cohortes-page" id="empleabilidad" aria-labelledby="empleabilidad-heading">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="eyebrow">Después del bootcamp</span>
+          <h2 id="empleabilidad-heading">Empleabilidad</h2>
+          <p>Nuestra feria de empleabilidad, donde los bootcampers se entrevistan con empresas reconocidas a nivel nacional.</p>
+        </div>
+        <div class="cohortes" data-cohortes>${eventos.map(tarjeta).join("")}
+        </div>
+      </div>
+    </section>
+    ` : "",
+    "cohortes": cohortes.length ? cohortes.map(tarjeta).join("") + "\n        " : '<p class="cohortes-vacio">Estamos reuniendo las fotos de nuestras cohortes. Vuelve pronto.</p>',
   };
 }
 
@@ -204,7 +223,7 @@ const bloques = { ...bloquesFaq(), ...bloquesTestimonios(), ...bloquesPromo(), .
 const PAGINAS = {
   "index.html": ["promo-1", "promo-2", "testimonios", "testimonios-puntos", "testimonios-estado", "galeria-inicio", "cohortes-enlace-menu", "cohortes-enlace-inicio", "faq-inicio", "cohortes-enlace-pie"],
   "preguntas.html": ["faq-chips", "faq-temas", "faq-indice"],
-  "galeria.html": ["cohortes-robots", "cohortes-filtros", "cohortes"],
+  "galeria.html": ["cohortes-robots", "cohortes-filtros", "cohortes", "empleabilidad"],
   "sitemap.xml": ["cohortes-sitemap"],
 };
 let cambiadas = 0;

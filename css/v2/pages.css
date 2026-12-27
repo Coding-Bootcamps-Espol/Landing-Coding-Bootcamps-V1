@@ -914,7 +914,8 @@ a.contact-card:hover, a.contact-card:focus-visible { transform: translateY(-4px)
 .cohorte--fs .cohorte-programa { color: var(--fs-from); }
 .cohorte--ds .cohorte-programa { color: var(--ds-to); }
 .cohorte--bda .cohorte-programa { color: var(--bda-from); }
-.cohorte-info h2 { font-size: var(--fs-h3); }
+.cohorte-info :is(h2, h3) { font-size: var(--fs-h3); }
+.cohortes-page[hidden] { display: none; }
 .cohorte-datos { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; color: var(--text-muted); }
 .cohorte-texto { max-width: 34rem; font-size: 1.0625rem; }
 .cohorte-fotos { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; min-width: 0; }
