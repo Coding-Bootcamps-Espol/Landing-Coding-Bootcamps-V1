@@ -64,7 +64,7 @@ Non-technical editors change content in Pages CMS (hosted, free plan, git-based)
 - `scripts/build-content.mjs` writes each block between `<!-- contenido:NAME -->…<!-- /contenido:NAME -->`. **Never edit inside those markers**; edit the JSON or the template in the script. Editable: FAQ (`preguntas.json`, also feeds the home FAQ via `inicio`), `testimonios.json`, `galeria-inicio.json`, `promo.json` (normal promo messages only; seasonal ones stay in `index.html`) and `cohortes/*.json`. A field added to the script must also be added to `.pages.yml`, or the panel drops it on save.
 - All CMS text is escaped; answers accept only minimal Markdown. Bad data (missing photo, no program) is skipped with a `::warning::`, never breaks the build.
 - `scripts/imagenes/optimizar.mjs` turns any JPG/PNG/WebP referenced from `contenido/` into `<name>-<hash>-1200.webp` and `-640.webp`, strips metadata (GPS), rewrites the JSON path and deletes the original (unless a page uses it outside the markers). `sharp` lives in its own `scripts/imagenes/package.json` with a gitignored `node_modules`, so its binaries never mix with the committed root `node_modules/`.
-- `galeria.html` (cohort gallery; `initCohortes`: program filter + `<dialog>` viewer). A cohort is published only when `autorizacion` is true. With no published cohorts the page is `noindex` and the generator removes its links (home, footer) and sitemap entry.
+- `galeria.html` (cohort gallery; `initCohortes`: program filter + `<dialog>` viewer). A cohort is published only when `autorizacion` is true. With no published cohorts the page is `noindex` and the generator removes its links (nav, home, footer) and sitemap entry.
 
 ### TypeScript → JS
 

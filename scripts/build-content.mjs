@@ -191,6 +191,7 @@ function bloquesCohortes() {
     "cohortes-robots": hay ? "" : '<meta name="robots" content="noindex">',
     "cohortes-sitemap": hay ? "<url><loc>https://bootcamps.espol.edu.ec/galeria.html</loc></url>" : "",
     "cohortes-enlace-inicio": hay ? '<p class="gallery-mas"><a class="btn" href="galeria.html">Ver todas las cohortes <svg class="btn-arrow" width="18" height="18" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a></p>' : "",
+    "cohortes-enlace-menu": hay ? '<li><a class="nav-link" href="galeria.html">Galería</a></li>' : "",
     "cohortes-enlace-pie": hay ? '<li><a href="galeria.html">Galería de cohortes</a></li>' : "",
     "cohortes-filtros": presentes.length > 1 ? [filtro("", "Todas", true), ...presentes.map((p) => filtro(p, PROGRAMAS[p], false))].join("") : "",
     "cohortes": hay ? cohortes.map(tarjeta).join("") + "\n        " : '<p class="cohortes-vacio">Estamos reuniendo las fotos de nuestras cohortes. Vuelve pronto.</p>',
@@ -201,7 +202,7 @@ function bloquesCohortes() {
 
 const bloques = { ...bloquesFaq(), ...bloquesTestimonios(), ...bloquesPromo(), ...bloquesGaleria(), ...bloquesCohortes() };
 const PAGINAS = {
-  "index.html": ["promo-1", "promo-2", "testimonios", "testimonios-puntos", "testimonios-estado", "galeria-inicio", "cohortes-enlace-inicio", "faq-inicio", "cohortes-enlace-pie"],
+  "index.html": ["promo-1", "promo-2", "testimonios", "testimonios-puntos", "testimonios-estado", "galeria-inicio", "cohortes-enlace-menu", "cohortes-enlace-inicio", "faq-inicio", "cohortes-enlace-pie"],
   "preguntas.html": ["faq-chips", "faq-temas", "faq-indice"],
   "galeria.html": ["cohortes-robots", "cohortes-filtros", "cohortes"],
   "sitemap.xml": ["cohortes-sitemap"],
