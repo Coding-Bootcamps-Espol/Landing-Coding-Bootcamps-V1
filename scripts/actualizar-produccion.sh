@@ -3,7 +3,7 @@
 # "produccion" (la genera el workflow .github/workflows/deploy-production.yml).
 #
 # Se instala en el servidor como /usr/local/bin/actualizar-landing y lo ejecuta
-# el cron del usuario manager cada 5 minutos. Si no hay nada nuevo, no hace nada.
+# el cron cada 5 minutos. Si no hay nada nuevo, no hace nada.
 # Uso manual:  actualizar-landing          (solo si hay cambios)
 #              actualizar-landing --forzar (vuelve a copiar aunque no haya cambios)
 

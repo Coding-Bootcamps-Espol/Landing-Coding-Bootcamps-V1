@@ -175,7 +175,10 @@
 
   mixpanel.init('90519913c8cb82f1c589026d887b29a1', {
     autocapture: true,
-    record_sessions_percent: 100,
+    // Privacidad: no se graban sesiones y nadie se identifica por su correo (ver privacidad.html).
+    record_sessions_percent: 0,
+    // Nombre nuevo para no reutilizar las cookies anteriores, que podían guardar el correo.
+    persistence_name: "cbe_anonimo",
   })
 
 </script>

@@ -241,6 +241,7 @@
   gap: 1rem;
   font-size: 0.875rem;
 }
+.footer-bottom p a:hover { color: var(--white); }
 .social-links { list-style: none; display: flex; gap: 0.75rem; }
 .social-links a {
   display: grid;

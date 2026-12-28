@@ -523,6 +523,42 @@
     });
   }
 
+  /* ── Analítica: borra la cookie anterior, que podía guardar el correo de quien envió un formulario ── */
+  function borrarCookieAnterior(): void {
+    const nombre = "mp_90519913c8cb82f1c589026d887b29a1_mixpanel";
+    if (!document.cookie.includes(nombre + "=")) return;
+    // Mixpanel la guarda en el dominio principal: se prueba con cada nivel del dominio actual.
+    const partes = location.hostname.split(".");
+    document.cookie = nombre + "=; max-age=0; path=/";
+    partes.forEach(function (_, i): void {
+      document.cookie = nombre + "=; max-age=0; path=/; domain=" + partes.slice(i).join(".");
+    });
+  }
+
+  /* ── Analítica: botón para desactivarla en privacidad.html ── */
+  function initAnaliticaOptOut(): void {
+    const boton = document.querySelector<HTMLButtonElement>("[data-analitica-optout]");
+    const estado = document.querySelector<HTMLElement>("[data-analitica-estado]");
+    if (!boton || !estado) return;
+    boton.hidden = false;
+    boton.addEventListener("click", function (): void {
+      const mp = (window as unknown as {
+        mixpanel?: { __loaded?: boolean; opt_out_tracking?: () => void; has_opted_out_tracking?: () => boolean };
+      }).mixpanel;
+      try {
+        // Si la librería aún no carga (o está bloqueada), el snippet deja la orden en cola.
+        mp?.opt_out_tracking?.();
+        const cargada = mp?.__loaded === true;
+        if (cargada && mp?.has_opted_out_tracking?.() !== true) throw new Error("sin confirmar");
+        estado.textContent = cargada
+          ? "Listo: desactivamos la analítica en este navegador."
+          : "La analítica no está activa en este navegador en este momento.";
+      } catch {
+        estado.textContent = "No pudimos desactivarla. Escríbenos o activa el bloqueo de rastreadores de tu navegador.";
+      }
+    });
+  }
+
   /* ── Temporada navideña (temporal, 1 dic – 6 ene) ──
      El script del <head> pone html.navidad / html.anoviejo según la fecha (o ?navidad=1).
      Aquí se agregan las piezas decorativas: guirnalda, gorritos, nieve y el Año Viejo.
@@ -879,5 +915,7 @@
   initTabs();
   initRoster();
   initProgramTracking();
+  borrarCookieAnterior();
+  initAnaliticaOptOut();
   initNavidad();
 })();

@@ -50,6 +50,7 @@ docs/                  documentación interna (PLAN.md es histórico); docs/*.pd
 - **nosotros.html** — Quiénes somos, misión/visión, cifras, equipo (fotos en `img/equipo/`), empresas de la industria como **texto** (`.name-wall`), no como logos (son empleadores de los instructores, no aliados). Solo la Dra. Carmen Vaca tiene biografía.
 - **preguntas.html** — FAQ por temas (`#programas`, `#clases`, `#admision`, `#certificacion`), buscador sin tildes (`[data-faq-search]`), índice lateral fijo en escritorio.
 - **contacto.html** — Tarjetas de contacto, formulario (`ts/contacto.ts`), mapa, redes.
+- **privacidad.html** — Aviso de privacidad (enlazado en el footer y junto a los dos formularios), con un botón para desactivar la analítica (`initAnaliticaOptOut`). No inventes datos legales: los da el usuario.
 - **404.html** — Página de error (`noindex`, sin analítica).
 - **inscripcion.html** — URL vieja: redirige a `solicita-informacion.html` manteniendo la query.
 - **playground.html** — Galería interna de componentes con el diseño **viejo** (`css/styles.css`). Solo staging: no está en `build-dist.mjs`.
@@ -65,7 +66,7 @@ Personas no técnicas editan en **Pages CMS** (`.pages.yml` define qué pueden t
 - `scripts/build-content.mjs` escribe cada bloque entre `<!-- contenido:NOMBRE -->…<!-- /contenido:NOMBRE -->`. **No edites dentro de esas marcas**: cambia el JSON o la plantilla del script. Si agregas un campo, agrégalo también a `.pages.yml` o el panel lo borra al guardar.
 - Editable: preguntas, testimonios (foto de la sección y foto opcional por persona; en las páginas de programa salen los tres programas o ninguno, con la misma cantidad), galería del inicio, barra promocional (solo los mensajes normales), cohortes y los eventos de empleabilidad y general (integraciones de todas las cohortes), cada tipo con su sección en galeria.html. Para otro tipo de evento: `EVENTOS` en el script, `SUBIDA` en `optimizar.mjs`, `.pages.yml` y las carpetas en `contenido/` e `img/`.
 - `scripts/imagenes/optimizar.mjs` convierte las fotos a WebP de 1200 y 640 px, quita los metadatos (GPS) y borra la original.
-- **galeria.html**: tarjetas de portada y un `.album` por cohorte o evento en la misma página; el ancla de la URL decide cuál se ve (CSS `:target`/`:has()`). Cada JSON lleva `secciones` (`titulo` + `fotos` + `videos`, solo enlaces de YouTube: la miniatura se guarda en `img/videos/` y el reproductor se carga al hacer clic); la portada es la primera foto de la primera. Desde la sexta foto se ocultan tras "Ver las N fotos". Una cohorte o evento solo se publica si `autorizacion` es true. Sin nada publicado, la página es `noindex` y no se enlaza.
+- **galeria.html**: tarjetas de portada y un `.album` por cohorte o evento en la misma página; el ancla de la URL decide cuál se ve (CSS `:target`/`:has()`). Cada JSON lleva `secciones` (`titulo` + `fotos` + `videos`, solo enlaces de YouTube: la miniatura se guarda en `img/videos/` y el reproductor se carga al hacer clic); la portada es la primera foto de la primera. Desde la sexta foto se ocultan tras "Ver las N fotos". Una cohorte o evento solo se publica si `autorizacion` es true. `build-dist.mjs` no copia a producción las fotos que ninguna página usa, pero el repo es público: no subas fotos sin autorización. Sin nada publicado, la página es `noindex` y no se enlaza.
 - Al hacer push a `develop`, el workflow regenera el HTML y lo guarda con un commit de `github-actions[bot]`: haz `git pull` antes de volver a subir cambios.
 
 ### TypeScript
@@ -83,13 +84,13 @@ Personas no técnicas editan en **Pages CMS** (`.pages.yml` define qué pueden t
 
 ### Analítica
 
-Solo **Mixpanel**, con un snippet en el `<head>` de cada página. Envuelve toda llamada de analítica en `try` (un bloqueador no debe romper la redirección de Tally). GA4 y Contentsquare se quitaron a propósito. Ojo: antes del snippet hay un comentario que contiene el texto `</head>`; si un script parte una página en `</head>`, usa la **última** aparición.
+Solo **Mixpanel**, con un snippet en el `<head>` de cada página. **Privacidad:** no se graban sesiones (`record_sessions_percent: 0`) y nunca se envían datos personales (ni `identify` con el correo). Si cambias qué se recopila o agregas un servicio externo, actualiza `privacidad.html`. Envuelve toda llamada de analítica en `try` (un bloqueador no debe romper la redirección de Tally). GA4 y Contentsquare se quitaron a propósito. Ojo: antes del snippet hay un comentario que contiene el texto `</head>`; si un script parte una página en `</head>`, usa la **última** aparición.
 
 ## 4. Sistema de diseño v2 (reglas que el usuario pidió)
 
 - **Colores, fuentes, tamaños, espacios, radios, sombras y easings solo en `css/v2/tokens.css`.** Nunca un color o `rgba` suelto en otro archivo: crea un token.
 - Marca: `--brand` #213a8e (azul del logo) se usa de forma uniforme mediante `--accent*` y `--surface-dark`. `--ink` #030541 solo para texto. `--violet` reservado para BDA. `--mint` #2ec58d como acento secundario. Colores por programa: `--fs-*`, `--ds-*`, `--bda-*`. Fuentes: Inter Tight (títulos) + Inter (texto).
-- **Caché de CSS**: las páginas enlazan `css/site.css?v=AAAA-MM-DD` y cada `@import` de `site.css` lleva el mismo `?v=`. **Cada vez que cambies CSS, sube esa fecha en las 9 páginas y en `site.css`.**
+- **Caché de CSS**: las páginas enlazan `css/site.css?v=AAAA-MM-DD` y cada `@import` de `site.css` lleva el mismo `?v=`. **Cada vez que cambies CSS, sube esa fecha en todas las páginas y en `site.css`.**
 - Reutiliza componentes antes de escribir CSS nuevo: `.section` (`--paper-2`, `--brand`), `.section-head`, `.wrap`, `.btn` (`--ghost`, `--light`, `--outline-light`, `--lg`, `--block`), `.eyebrow`, `.mark`, `.chip`, `.accordion`, `.numbered` (lista editorial 01/02…), `.form`/`.field`, `.cta-panel`, `.wa-float`, `.photo-caption`.
 - Íconos: sprite `img/icons.svg` → `<svg width="24" height="24"><use href="img/icons.svg#i-arrow"/></svg>` (deja `width`/`height`). Logos de tecnologías `#t-*` (Simple Icons, CC0), colores `--logo-*` con `.tech-card--<slug>`. La marquesina del inicio lista la unión de las tecnologías de los tres programas.
 - **Prohibido por el usuario**:
@@ -122,9 +123,8 @@ rama develop ──push──► GitHub Actions "Deploy staging"
 PR develop → master ──merge──► "Deploy production"
                         ├─ mismas revisiones + npm run build:dist
                         └─ force-push de dist/ como rama "produccion" (un solo commit)
-servidor ESPOL (200.10.147.53, Apache, solo por VPN de ESPOL)
-   cron cada 5 min → /usr/local/bin/actualizar-landing (copia de scripts/actualizar-produccion.sh)
-   hace fetch de "produccion" (repo público, sin credenciales) y rsync --delete a /var/www/landing
+servidor ESPOL (solo accesible por la VPN de ESPOL)
+   un cron trae "produccion" cada 5 min con scripts/actualizar-produccion.sh y actualiza el sitio
 ```
 
 Pasos de cada cambio:
@@ -154,7 +154,7 @@ Verificar sin acceso al servidor: `curl -s https://bootcamps.espol.edu.ec/ | gre
 - Hacer commit a la rama `produccion` a mano, ni push directo a `master`.
 - Commitear `dist/`, `.env`, credenciales o `docs/*.pdf`.
 - Enviar los formularios reales (contacto / Tally) para probar.
-- Tocar el servidor de producción: solo es accesible por la VPN de ESPOL (usuario `manager`), y las credenciales no están en el repo ni deben estarlo. Si hiciera falta (raro), el usuario lo hace. Datos útiles para el usuario: vhost `/etc/apache2/sites-enabled/000-default.conf`, sitio en `/var/www/landing`, log en `~manager/actualizar-landing.log` (`actualizar-landing --forzar` vuelve a copiar), WordPress viejo intacto en `/var/www/html` (rollback = cambiar `DocumentRoot` y `systemctl reload apache2`), HTTPS con certbot. **Nunca ejecutar el script `~/update` de 2023: borra `/var/www/html`.**
+- Tocar el servidor de producción: solo es accesible por la VPN de ESPOL y lo administra el usuario. **Este repositorio es público**: no escribas aquí IP, usuarios, rutas ni configuración de los servidores, ni credenciales. Esas notas las guarda el usuario fuera del repo; si las necesitas, pídeselas.
 - Cambiar el Apps Script de Google ni el formulario de Tally (viven fuera del repo).
 - Volver a poner lo listado en §5 como quitado.
 
