@@ -52,11 +52,10 @@
     }
     // Registra el mensaje en Mixpanel solo cuando la hoja confirmó que lo guardó.
     // Si Mixpanel no está (p. ej. un bloqueador), no afecta al formulario.
-    function registrarEnMixpanel(email) {
+    // No se envía el correo ni ningún otro dato personal.
+    function registrarEnMixpanel() {
         const mp = window.mixpanel;
         try {
-            if (mp && typeof mp.identify === "function")
-                mp.identify(email.trim());
             if (mp && typeof mp.track === "function")
                 mp.track("Mensaje de contacto enviado", { form_name: "contacto" });
         }
@@ -149,7 +148,7 @@
             formStatus.textContent = error;
             return;
         }
-        registrarEnMixpanel(datos.email);
+        registrarEnMixpanel();
         mostrarFeedback([]);
         formStatus.textContent = "¡Mensaje enviado! Nos pondremos en contacto contigo pronto.";
         form.reset();
