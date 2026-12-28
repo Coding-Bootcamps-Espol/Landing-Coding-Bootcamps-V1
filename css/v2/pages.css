@@ -886,6 +886,9 @@ a.contact-card:hover, a.contact-card:focus-visible { transform: translateY(-4px)
 .contact-form-card h2 { font-size: var(--fs-h3); margin-bottom: 0.5rem; }
 .contact-form-note { color: var(--text-muted); margin-bottom: 1.5rem; }
 .contact-form-note a { color: var(--accent); font-weight: 600; }
+.privacy-note { color: var(--text-muted); font-size: 0.875rem; }
+.privacy-note a { color: var(--accent); font-weight: 600; }
+.request-form .privacy-note { margin-top: 1rem; }
 .contact-side { display: grid; gap: 1rem; }
 .contact-map {
   border-radius: var(--radius-l);
@@ -1071,3 +1074,12 @@ html:not(.js) :is(.album-ver, .album-mas) { display: none; }
 .visor-cerrar { position: fixed; top: 1.25rem; right: 1.25rem; font-size: 1.75rem; line-height: 1; }
 .visor-pasos { position: fixed; bottom: 1.25rem; left: 50%; display: flex; gap: 0.75rem; transform: translateX(-50%); }
 .visor-pasos[hidden] { display: none; }
+
+/* ═══════════ Aviso de privacidad ═══════════ */
+.legal { display: grid; gap: clamp(2rem, 4vw, 3rem); max-width: 46rem; }
+.legal section { display: grid; gap: 1rem; }
+.legal h2 { font-size: var(--fs-h3); }
+.legal ul { display: grid; gap: 0.6rem; padding-left: 1.25rem; }
+.legal a { color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
+.legal .btn { justify-self: start; }
+.legal [data-analitica-estado]:empty { display: none; }
